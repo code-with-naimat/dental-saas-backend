@@ -46,7 +46,7 @@ router.post("/jazzcash/initiate", async (req, res) => {
 router.post("/jazzcash/callback", express.urlencoded({ extended: true }), async (req, res) => {
   try {
     const valid = jazzcashService.verifyCallback(req.body);
-    if (!valid) return res.status(400).send("Invalid hash — request tampered ho sakti hai");
+    if (!valid) return res.status(400).send("Invalid hash — request may have been tempered with");
 
     const { pp_ResponseCode, pp_BillReference, ppmpf_1, pp_TxnRefNo } = req.body;
     const clinicId = pp_BillReference;
@@ -96,7 +96,7 @@ router.post("/easypaisa/initiate", async (req, res) => {
 router.post("/easypaisa/callback", express.urlencoded({ extended: true }), async (req, res) => {
   try {
     const valid = easypaisaService.verifyCallback(req.body);
-    if (!valid) return res.status(400).send("Invalid hash — request tampered ho sakti hai");
+    if (!valid) return res.status(400).send("Invalid hash — request may have been tempered with");
 
     const { status, billReference, customField, orderRefNum } = req.body;
     const clinicId = billReference;

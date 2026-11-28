@@ -31,7 +31,7 @@ async function processReviewRequestsForClinic(clinic) {
 
     const patient = appointment.patientId;
     const reviewLink = `https://${clinic.subdomain}.yourapp.com/review?appointmentId=${appointment._id}`;
-    const message = `${clinic.name} mein aapki visit kaisi rahi? Apna feedback yahan dein: ${reviewLink}`;
+    const message = `How was your visit to ${clinic.name}? Please provide your feedback: ${reviewLink}`;
 
     try {
       if (patient.phone && twilioClient) {
@@ -45,7 +45,7 @@ async function processReviewRequestsForClinic(clinic) {
         await mailTransporter.sendMail({
           from: process.env.EMAIL_USER,
           to: patient.email,
-          subject: "Apna Feedback Dein",
+          subject: "Please provide your feedback",
           text: message,
         });
       }

@@ -20,7 +20,7 @@ async function provisionClinic(data) {
 
   const existing = await Clinic.findOne({ subdomain });
   if (existing) {
-    throw new Error("Ye subdomain pehle se le liya gaya hai");
+    throw new Error("This subdomain is already taken");
   }
 
   const clinicId = uuidv4().split("-")[0]; // short unique id, DB naam ke liye

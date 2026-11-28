@@ -8,7 +8,7 @@ router.post("/", async (req, res) => {
   try {
     const result = await provisionClinic(req.body);
     res.status(201).json({
-      message: "Clinic successfully register ho gayi",
+      message: "Clinic successfully registered",
       clinicId: result.clinic.clinicId,
       subdomain: result.clinic.subdomain,
     });

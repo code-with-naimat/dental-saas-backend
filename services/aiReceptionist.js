@@ -48,7 +48,7 @@ async function executeFunction(name, input, models, clinic) {
       ? { name: new RegExp(input.doctorName, "i") }
       : {};
     const doctors = await Doctor.find(doctorQuery);
-    if (doctors.length === 0) return { error: "Doctor nahi mila" };
+    if (doctors.length === 0) return { error: "Doctor not found" };
 
     const dayStart = new Date(`${input.date}T00:00:00`);
     const dayEnd = new Date(`${input.date}T23:59:59`);
@@ -90,7 +90,7 @@ async function executeFunction(name, input, models, clinic) {
       dateTime: new Date(input.dateTime),
       status: "booked",
     });
-    if (clash) return { error: "Ye slot abhi abhi book ho gaya, dusra time batayein" };
+    if (clash) return { error: "This slot was just booked, please suggest another time" };
 
     const appointment = await Appointment.create({
       patientId: patient._id,
@@ -128,12 +128,12 @@ async function executeFunction(name, input, models, clinic) {
  * @param {Object} clinic - clinic document (master DB se)
  */
 async function handleReceptionistMessage(userMessage, conversationHistory, models, clinic) {
-  const systemPrompt = `Aap ${clinic.name} clinic ki AI receptionist hain. Aapka kaam hai:
-- Patients ko appointment book karne mein madad karna
-- Available slots batana
-- Clinic ki general info dena
-Hamesha polite aur professional tareeqe se baat karein. Agar patient ka naam/phone number
-na mila ho to booking se pehle poochein. Confirm hone se pehle date/time dohra kar confirm karein.`;
+  const systemPrompt = `You are the AI receptionist for ${clinic.name} clinic.Your job is to:
+  -Help patients book appointments
+  -Inform them about available slots
+  -Provide general clinic information
+  Always speak politely and professionaly. If the patients name/phone number is missing, ask for it before booking. Before confirming, repeat the date/time to confirm.
+  CRITICAL INSTRUCTION: you are a multingual AI assistant. ALWAYS detect the user's language and reply in the EXACT SAME language they used. If they speak English, reply in English. If they speak Urdu, reply in Urdu. If they speak Arabic or Hindi, reply in that language. Maintain a professionaly and friendly tone.`;
 
   const messages = [...conversationHistory, { role: "user", content: userMessage }];
 
@@ -172,7 +172,7 @@ na mila ho to booking se pehle poochein. Confirm hone se pehle date/time dohra k
 
   const textBlock = response.content.find((b) => b.type === "text");
   return {
-    reply: textBlock ? textBlock.text : "Maazrat, kuch masla hua.",
+    reply: textBlock ? textBlock.text : "Sorry, something went wrong.",
     updatedHistory: messages.concat([{ role: "assistant", content: response.content }]),
   };
 }

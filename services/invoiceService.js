@@ -22,7 +22,7 @@ async function generateInvoice(models, clinic, appointmentId, amount) {
     .populate("patientId")
     .populate("doctorId");
 
-  if (!appointment) throw new Error("Appointment nahi mila");
+  if (!appointment) throw new Error("Appointment not found");
 
   const fileName = `invoice_${appointmentId}.pdf`;
   const filePath = path.join(INVOICE_DIR, fileName);
@@ -43,7 +43,7 @@ async function generateInvoice(models, clinic, appointmentId, amount) {
 
   doc.fontSize(14).text(`Total Amount: PKR ${amount}`, { underline: true });
   doc.moveDown(2);
-  doc.fontSize(10).text("Shukriya! - " + clinic.name, { align: "center" });
+  doc.fontSize(10).text("Thank you! - " + clinic.name, { align: "center" });
 
   doc.end();
 

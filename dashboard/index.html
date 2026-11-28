@@ -468,7 +468,7 @@
 
   function renderInvoices(list) {
     const el = document.getElementById("invoicesTable");
-    if (!list.length) return (el.innerHTML = emptyState("Abhi tak koi invoice generate nahi hui"));
+    if (!list.length) return (el.innerHTML = emptyState("No invoices generated yet"));
     el.innerHTML = `
       <table>
         <thead><tr><th>Patient</th><th>Amount</th><th>Status</th><th>PDF</th></tr></thead>
@@ -478,7 +478,7 @@
               <td>${i.appointmentId?.patientId?.name || "-"}</td>
               <td>PKR ${i.amount}</td>
               <td><span class="badge badge-${i.status}">${i.status}</span></td>
-              <td><a href="${API_BASE}${i.pdfUrl}" target="_blank">Dekhein</a></td>
+              <td><a href="${API_BASE}${i.pdfUrl}" target="_blank">View</a></td>
             </tr>`).join("")}
         </tbody>
       </table>`;
@@ -486,7 +486,7 @@
 
   function renderReviews(list) {
     const el = document.getElementById("reviewsTable");
-    if (!list.length) return (el.innerHTML = emptyState("Abhi tak koi review nahi mila"));
+    if (!list.length) return (el.innerHTML = emptyState("No reviews recieved yet"));
     el.innerHTML = `
       <table>
         <thead><tr><th>Patient</th><th>Rating</th><th>Comment</th></tr></thead>

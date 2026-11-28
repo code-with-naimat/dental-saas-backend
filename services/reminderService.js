@@ -19,12 +19,12 @@ const mailTransporter = nodemailer.createTransport({
 });
 
 async function sendSms(to, body) {
-  if (!twilioClient) return console.warn("[Reminder] Twilio configured nahi hai, SMS skip");
+  if (!twilioClient) return console.warn("[Reminder] Twilio is not configured, skippong SMS ");
   await twilioClient.messages.create({ to, from: process.env.TWILIO_PHONE_NUMBER, body });
 }
 
 async function sendWhatsapp(to, body) {
-  if (!twilioClient) return console.warn("[Reminder] Twilio configured nahi hai, WhatsApp skip");
+  if (!twilioClient) return console.warn("[Reminder] Twilio is not configured, skipping WhatsApp ");
   await twilioClient.messages.create({
     to: `whatsapp:${to}`,
     from: `whatsapp:${process.env.TWILIO_PHONE_NUMBER}`,
@@ -33,7 +33,7 @@ async function sendWhatsapp(to, body) {
 }
 
 async function sendEmail(to, subject, body) {
-  if (!process.env.EMAIL_USER) return console.warn("[Reminder] Email configured nahi hai, skip");
+  if (!process.env.EMAIL_USER) return console.warn("[Reminder] Email is not configured, skipping email ");
   await mailTransporter.sendMail({ from: process.env.EMAIL_USER, to, subject, text: body });
 }
 
@@ -61,7 +61,7 @@ async function processRemindersForClinic(clinic) {
     if (alreadySent) continue;
 
     const patient = appointment.patientId;
-    const message = `Yaad dahani: ${clinic.name} mein aapka appointment ${appointment.dateTime.toLocaleString()} ko hai.`;
+    const message = `Reminder: Your appointment at ${clinic.name} is scheduled for ${appointment.dateTime.toLocaleString()}.`;
 
     try {
       if (patient.phone) {
@@ -79,7 +79,7 @@ async function processRemindersForClinic(clinic) {
         status: "sent",
       });
     } catch (err) {
-      console.error(`[Reminder] Bhejne mein error (${clinic.name}):`, err.message);
+      console.error(`[Reminder] Error while sending (${clinic.name}):`, err.message);
       await Reminder.create({
         appointmentId: appointment._id,
         type: "sms",

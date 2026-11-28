@@ -32,7 +32,7 @@ router.put("/:id", async (req, res) => {
   try {
     const { Doctor } = req.tenant.models;
     const doctor = await Doctor.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!doctor) return res.status(404).json({ error: "Doctor nahi mila" });
+    if (!doctor) return res.status(404).json({ error: "Doctor not found" });
     res.json(doctor);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -44,7 +44,7 @@ router.delete("/:id", async (req, res) => {
   try {
     const { Doctor } = req.tenant.models;
     await Doctor.findByIdAndDelete(req.params.id);
-    res.json({ message: "Doctor delete ho gaya" });
+    res.json({ message: "Doctor deleted successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

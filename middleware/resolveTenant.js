@@ -19,17 +19,17 @@ async function resolveTenant(req, res, next) {
       req.headers["x-clinic-id"] || req.hostname.split(".")[0];
 
     if (!subdomain) {
-      return res.status(400).json({ error: "Clinic identify nahi ho saka (subdomain/header missing)" });
+      return res.status(400).json({ error: "Clinic could not be identified (subdomain/header missing)" });
     }
 
     const clinic = await Clinic.findOne({ subdomain });
 
     if (!clinic) {
-      return res.status(404).json({ error: "Clinic nahi mili" });
+      return res.status(404).json({ error: "Clinic not found" });
     }
 
     if (clinic.status === "suspended" || clinic.status === "cancelled") {
-      return res.status(403).json({ error: "Ye clinic account active nahi hai" });
+      return res.status(403).json({ error: "This clinic account is not active" });
     }
 
     const connection = getTenantConnection(clinic.clinicId);
@@ -43,7 +43,7 @@ async function resolveTenant(req, res, next) {
     next();
   } catch (err) {
     console.error("[resolveTenant] Error:", err.message);
-    res.status(500).json({ error: "Tenant resolve karte waqt error aayi" });
+    res.status(500).json({ error: "An error occurred while resolving tenant" });
   }
 }
 

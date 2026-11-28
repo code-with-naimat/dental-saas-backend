@@ -11,10 +11,10 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
     const admin = await Admin.findOne({ email });
-    if (!admin) return res.status(401).json({ error: "Email ya password ghalat hai" });
+    if (!admin) return res.status(401).json({ error: "Invalid email or password" });
 
     const valid = await bcrypt.compare(password, admin.passwordHash);
-    if (!valid) return res.status(401).json({ error: "Email ya password ghalat hai" });
+    if (!valid) return res.status(401).json({ error: "Invalid email or password" });
 
     const clinic = await Clinic.findOne({ clinicId: admin.clinicId });
 

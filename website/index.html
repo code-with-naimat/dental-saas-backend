@@ -217,7 +217,7 @@
 </div>
 
 <footer>
-  <div class="wrap">© <span id="footerYear"></span> <span id="clinicNameFooter">Dental Clinic</span>. Sab huqooq mehfooz.</div>
+  <div class="wrap">© <span id="footerYear"></span> <span id="clinicNameFooter">Dental Clinic</span>. All rights reserved.</div>
 </footer>
 
 <!-- Floating AI chat widget -->
@@ -236,7 +236,6 @@
   // Replace API_BASE with your live backend URL during deployment.
   // CLINIC_SUBDOMAIN must match the subdomain entrered during signup.
   const API_BASE = "https://dental-saas-backend-s9d8.onrender.com";
-  const CLINIC_SUBDOMAIN = "smilecare"; // <-- const CLINIC_SUBDOMAIN = "myclinic007";
 
   const sessionId = "web-" + Date.now();
   document.getElementById("footerYear").textContent = new Date().getFullYear();
@@ -262,10 +261,10 @@
             <div class="hours">${d.workingHours || ""}</div>
           </div>`).join("");
       } else {
-        doctorListEl.innerHTML = `<p style="color:var(--muted); font-size:14px;">Team info jald hi add hogi.</p>`;
+        doctorListEl.innerHTML = `<p style="color:var(--muted); font-size:14px;">Team info coming soon.</p>`;
       }
     } catch (err) {
-      console.error("Clinic info load nahi ho saki:", err);
+      console.error("Failed to load clinic info:", err);
     }
   }
   loadClinicInfo();
@@ -274,7 +273,7 @@
     const panel = document.getElementById("chatPanel");
     panel.classList.toggle("open");
     if (panel.classList.contains("open") && !panel.dataset.greeted) {
-      addMessage("Assalam-o-Alaikum! Main aapki appointment book karne mein madad kar sakta hoon. Kya poochna chahenge?", "bot");
+      addMessage("Hello! I'm your AI assistant. I can help you book an appointment. How can I assist you today?");
       panel.dataset.greeted = "1";
     }
   }

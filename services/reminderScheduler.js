@@ -8,7 +8,7 @@ const { processAllReviewRequests } = require("../services/reviewService");
  */
 function startReminderScheduler() {
   cron.schedule("*/30 * * * *", async () => {
-    console.log("[Cron] Reminder aur review check chal raha hai...");
+    console.log("[Cron] Checking reminders and reviews...");
     try {
       await processAllReminders();
       await processAllReviewRequests();
@@ -16,7 +16,7 @@ function startReminderScheduler() {
       console.error("[Cron] Error:", err.message);
     }
   });
-  console.log("[Cron] Scheduler start ho gaya (har 30 min)");
+  console.log("[Cron] Scheduler start (every 30 min)");
 }
 
 module.exports = startReminderScheduler;

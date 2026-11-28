@@ -31,10 +31,10 @@ router.post("/submit", async (req, res) => {
     );
 
     if (!review) {
-      return res.status(404).json({ error: "Review request nahi mili is appointment ke liye" });
+      return res.status(404).json({ error: "Review request not found for this appointment" });
     }
 
-    res.json({ message: "Shukriya! Aapka feedback mil gaya", review });
+    res.json({ message: "Thank you! Your feedback has been received.", review });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

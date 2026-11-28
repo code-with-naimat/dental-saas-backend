@@ -47,7 +47,7 @@ router.put("/:id", async (req, res) => {
     );
     
     if (!invoice) {
-      return res.status(404).json({ error: "Invoice nahi mili" });
+      return res.status(404).json({ error: "Invoice not found" });
     }
     
     res.status(200).json(invoice);
@@ -63,10 +63,10 @@ router.delete("/:id", async (req, res) => {
     const invoice = await Invoice.findByIdAndDelete(req.params.id);
     
     if (!invoice) {
-      return res.status(404).json({ error: "Invoice nahi mili" });
+      return res.status(404).json({ error: "Invoice not found" });
     }
     
-    res.status(200).json({ message: "Invoice delete ho gayi" });
+    res.status(200).json({ message: "Invoice delete successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

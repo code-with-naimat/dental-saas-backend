@@ -21,8 +21,8 @@ router.post("/set-password", async (req, res) => {
       { new: true }
     );
 
-    if (!doctor) return res.status(404).json({ error: "Doctor nahi mila" });
-    res.json({ message: "Doctor login set ho gaya", doctorId: doctor._id, email: doctor.email });
+    if (!doctor) return res.status(404).json({ error: "Doctor not found" });
+    res.json({ message: "Doctor login set successfully", doctorId: doctor._id, email: doctor.email });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -37,11 +37,11 @@ router.post("/login", async (req, res) => {
 
     const doctor = await Doctor.findOne({ email });
     if (!doctor || !doctor.passwordHash) {
-      return res.status(401).json({ error: "Email ya password ghalat hai" });
+      return res.status(401).json({ error: "Invalid email or password" });
     }
 
     const valid = await bcrypt.compare(password, doctor.passwordHash);
-    if (!valid) return res.status(401).json({ error: "Email ya password ghalat hai" });
+    if (!valid) return res.status(401).json({ error: "Invalid email or password" });
 
     const token = jwt.sign(
       { doctorId: doctor._id, clinicId: req.tenant.clinic.clinicId, role: "doctor" },

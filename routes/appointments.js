@@ -2,10 +2,10 @@ const express = require("express");
 const router = express.Router();
 const resolveTenant = require("../middleware/resolveTenant");
 
-// Har route se pehle resolveTenant chalega taake pata chale kis clinic ki request hai
+// resolveTenant runs before every route identify which clinic's request it is
 router.use(resolveTenant);
 
-// GET /api/appointments -> is clinic ke saare appointments
+// GET /api/appointments -> all apointments for this clinic
 router.get("/", async (req, res) => {
   try {
     const { Appointment } = req.tenant.models;
@@ -19,7 +19,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// POST /api/appointments -> naya appointment book karna
+// POST /api/appointments -> book a new appointments
 // Body: { patientId, doctorId, dateTime, source }
 router.post("/", async (req, res) => {
   try {
@@ -29,7 +29,7 @@ router.post("/", async (req, res) => {
     // Basic clash check: same doctor, same time pe already koi booking to nahi
     const clash = await Appointment.findOne({ doctorId, dateTime, status: "booked" });
     if (clash) {
-      return res.status(409).json({ error: "Ye slot pehle se book hai" });
+      return res.status(409).json({ error: "This slot is already booked" });
     }
 
     const appointment = await Appointment.create({
@@ -56,7 +56,7 @@ router.put("/:id", async (req, res) => {
     );
     
     if (!appointment) {
-      return res.status(404).json({ error: "Appointment nahi mili" });
+      return res.status(404).json({ error: "Appointment not found" });
     }
     
     res.status(200).json(appointment);
@@ -72,10 +72,10 @@ router.delete("/:id", async (req, res) => {
     const appointment = await Appointment.findByIdAndDelete(req.params.id);
     
     if (!appointment) {
-      return res.status(404).json({ error: "Appointment nahi mili" });
+      return res.status(404).json({ error: "Appointment not found" });
     }
     
-    res.status(200).json({ message: "Appointment delete ho gayi" });
+    res.status(200).json({ message: "Appointment deleted successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

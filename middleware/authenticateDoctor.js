@@ -8,7 +8,7 @@ const jwt = require("jsonwebtoken");
 function authenticateDoctor(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Login zaroori hai" });
+    return res.status(401).json({ error: "Login required" });
   }
 
   try {
@@ -16,16 +16,16 @@ function authenticateDoctor(req, res, next) {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     if (decoded.role !== "doctor") {
-      return res.status(403).json({ error: "Sirf doctor account is route ko access kar sakta hai" });
+      return res.status(403).json({ error: "Only doctor accounts can access this route" });
     }
     if (decoded.clinicId !== req.tenant.clinic.clinicId) {
-      return res.status(403).json({ error: "Ye account is clinic ka nahi hai" });
+      return res.status(403).json({ error: "This account does not belong to this clinic" });
     }
 
     req.doctorAuth = decoded;
     next();
   } catch (err) {
-    res.status(401).json({ error: "Token invalid ya expire ho chuka hai" });
+    res.status(401).json({ error: "Token is invalid or has expired" });
   }
 }
 
