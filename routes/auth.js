@@ -11,10 +11,10 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
     const admin = await Admin.findOne({ email });
-    if (!admin) return res.status(401).json({ error: "Invalid email or password" });
+    if (!admin) return res.status(401).json({ error: "Incorrect email or password" });
 
     const valid = await bcrypt.compare(password, admin.passwordHash);
-    if (!valid) return res.status(401).json({ error: "Invalid email or password" });
+    if (!valid) return res.status(401).json({ error: "Incorrect email or password" });
 
     const clinic = await Clinic.findOne({ clinicId: admin.clinicId });
 
@@ -27,7 +27,7 @@ router.post("/login", async (req, res) => {
     res.json({
       token,
       admin: { name: admin.name, email: admin.email, role: admin.role },
-      clinic: { name: clinic.name, subdomain: clinic.subdomain },
+      clinic: { name: clinic.name, subdomain: clinic.subdomain, language: clinic.language },
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

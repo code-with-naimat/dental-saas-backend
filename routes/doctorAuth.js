@@ -22,7 +22,7 @@ router.post("/set-password", async (req, res) => {
     );
 
     if (!doctor) return res.status(404).json({ error: "Doctor not found" });
-    res.json({ message: "Doctor login set successfully", doctorId: doctor._id, email: doctor.email });
+    res.json({ message: "Doctor login created", doctorId: doctor._id, email: doctor.email });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -37,11 +37,11 @@ router.post("/login", async (req, res) => {
 
     const doctor = await Doctor.findOne({ email });
     if (!doctor || !doctor.passwordHash) {
-      return res.status(401).json({ error: "Invalid email or password" });
+      return res.status(401).json({ error: "Incorrect email or password" });
     }
 
     const valid = await bcrypt.compare(password, doctor.passwordHash);
-    if (!valid) return res.status(401).json({ error: "Invalid email or password" });
+    if (!valid) return res.status(401).json({ error: "Incorrect email or password" });
 
     const token = jwt.sign(
       { doctorId: doctor._id, clinicId: req.tenant.clinic.clinicId, role: "doctor" },
@@ -52,7 +52,7 @@ router.post("/login", async (req, res) => {
     res.json({
       token,
       doctor: { id: doctor._id, name: doctor.name, email: doctor.email },
-      clinic: { name: req.tenant.clinic.name, subdomain: req.tenant.clinic.subdomain },
+      clinic: { name: req.tenant.clinic.name, subdomain: req.tenant.clinic.subdomain, language: req.tenant.clinic.language },
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

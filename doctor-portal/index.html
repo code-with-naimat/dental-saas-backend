@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Doctor Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #16302C; --teal-deep: #0F4C46; --teal-mid: #1B6E63;
@@ -14,27 +14,40 @@
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Work Sans', sans-serif; background: var(--paper); color: var(--ink); }
   h1, h2 { font-family: 'Fraunces', serif; margin: 0; }
+  html[lang="ur"] body, html[lang="ar"] body,
+  html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ar"] h1, html[lang="ar"] h2,
+  html[lang="ur"] input, html[lang="ar"] input, html[lang="ur"] select, html[lang="ar"] select,
+  html[lang="ur"] button, html[lang="ar"] button { font-family: 'Noto Naskh Arabic', 'Work Sans', serif; }
+  html[lang="ur"] body, html[lang="ar"] body { line-height: 1.9; }
+
+  .lang-select { border: 1px solid var(--line); background: #fff; padding: 7px 9px; font-size: 13px; color: var(--ink); }
 
   #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
   .login-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid var(--line); padding: 40px 32px; }
+  .login-lang { display: flex; justify-content: flex-end; margin-bottom: 16px; }
   .login-card h1 { font-size: 26px; color: var(--teal-deep); margin-bottom: 4px; }
-  .login-card p { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
+  .login-card p.sub { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
   label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-  input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); background: var(--paper); font-family: 'Work Sans', sans-serif; font-size: 14px; margin-bottom: 18px; }
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); background: var(--paper);
+    font-family: 'Work Sans', sans-serif; font-size: 14px; margin-bottom: 18px;
+  }
   button { cursor: pointer; border: none; font-family: 'Work Sans', sans-serif; font-weight: 500; }
   .btn-primary { width: 100%; background: var(--teal-deep); color: #fff; padding: 12px; font-size: 14px; }
   .btn-primary:hover { background: var(--teal-mid); }
   #loginError { color: var(--coral); font-size: 13px; display: none; }
 
   #portal { display: none; max-width: 720px; margin: 0 auto; padding: 40px 24px; }
-  .topbar { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 28px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 28px; }
+  .topbar-actions { display: flex; align-items: center; gap: 14px; }
   #logoutBtn { background: none; color: var(--muted); font-size: 13px; text-decoration: underline; }
   .panel { background: #fff; border: 1px solid var(--line); padding: 22px; margin-bottom: 24px; }
   .panel h2 { font-size: 18px; margin-bottom: 16px; }
   .save-btn { width: auto; padding: 10px 20px; }
 
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  th, td { text-align: start; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
   .empty-state { padding: 30px; text-align: center; color: var(--muted); font-size: 14px; }
 </style>
@@ -43,11 +56,19 @@
 
 <div id="loginScreen">
   <div class="login-card">
-    <h1>Doctor Portal</h1>
-    <p>Manage your working hours and view your appointments</p>
-    <label>Email</label><input type="email" id="email">
-    <label>Password</label><input type="password" id="password">
-    <button class="btn-primary" onclick="login()">Sign In</button>
+    <div class="login-lang">
+      <select class="lang-select" id="langSelectLogin" onchange="changeLang(this.value)" aria-label="Language">
+        <option value="en">English</option>
+        <option value="roman">Roman Urdu</option>
+        <option value="ur">اردو</option>
+        <option value="ar">العربية</option>
+      </select>
+    </div>
+    <h1 data-i18n="portalTitle">Doctor Portal</h1>
+    <p class="sub" data-i18n="loginSubtitle">Manage your working hours and view your appointments</p>
+    <label data-i18n="email">Email</label><input type="email" id="email" dir="ltr">
+    <label data-i18n="password">Password</label><input type="password" id="password" dir="ltr">
+    <button class="btn-primary" onclick="login()" data-i18n="signIn">Sign In</button>
     <p id="loginError"></p>
   </div>
 </div>
@@ -55,28 +76,99 @@
 <div id="portal">
   <div class="topbar">
     <h1 id="doctorNameLabel">Doctor</h1>
-    <button id="logoutBtn" onclick="logout()">Logout</button>
+    <div class="topbar-actions">
+      <select class="lang-select" id="langSelectPortal" onchange="changeLang(this.value)" aria-label="Language">
+        <option value="en">English</option>
+        <option value="roman">Roman Urdu</option>
+        <option value="ur">اردو</option>
+        <option value="ar">العربية</option>
+      </select>
+      <button id="logoutBtn" onclick="logout()" data-i18n="logout">Logout</button>
+    </div>
   </div>
 
   <div class="panel">
-    <h2>My Working Hours</h2>
-    <label>Specialty</label><input type="text" id="specialty">
-    <label>Working Hours</label><input type="text" id="workingHours" placeholder="Mon-Sat 10am-6pm">
-    <button class="btn-primary save-btn" onclick="saveProfile()">Update </button>
+    <h2 data-i18n="myHours">My Working Hours</h2>
+    <label data-i18n="specialty">Specialty</label><input type="text" id="specialty">
+    <label data-i18n="workingHours">Working Hours</label><input type="text" id="workingHours" data-i18n-placeholder="hoursPlaceholder" placeholder="Mon-Sat 10am-6pm">
+    <button class="btn-primary save-btn" onclick="saveProfile()" data-i18n="update">Update</button>
   </div>
 
   <div class="panel">
-    <h2>My Appointments</h2>
-    <div id="appointmentsTable"></div>
+    <h2 data-i18n="myAppointments">My Appointments</h2>
+    <div id="appointmentsTable" class="table-wrap"></div>
   </div>
 </div>
 
 <script>
-  // Update API_BASE and CLINIC_SUBDOMAIN during deployment
+  // Deploy karte waqt API_BASE aur CLINIC_SUBDOMAIN update karein
   const API_BASE = "https://dental-saas-backend-s9d8.onrender.com";
-  const CLINIC_SUBDOMAIN = "myclinic007";
+  const CLINIC_SUBDOMAIN = "testclinic";
+  const LANG_KEY = "doctor_portal_lang";
 
-  function getToken() { return localStorage.getItem("doctor_portal_token"); }
+  const T = {
+    en: {
+      portalTitle: "Doctor Portal", loginSubtitle: "Manage your working hours and view your appointments",
+      email: "Email", password: "Password", signIn: "Sign In", loginFailed: "Login failed", serverFail: "Could not connect to the server",
+      hello: "Hello,", logout: "Logout",
+      myHours: "My Working Hours", specialty: "Specialty", workingHours: "Working Hours", hoursPlaceholder: "Mon-Sat 10am-6pm",
+      update: "Update", updated: "Updated!",
+      myAppointments: "My Appointments", colPatient: "Patient", colDateTime: "Date / Time", colStatus: "Status",
+      noAppointments: "No appointments yet",
+      st_booked: "Booked", st_completed: "Completed", st_cancelled: "Cancelled", st_no_show: "No show"
+    },
+    roman: {
+      portalTitle: "Doctor Portal", loginSubtitle: "Apni working hours manage karein aur apne appointments dekhein",
+      email: "Email", password: "Password", signIn: "Sign In", loginFailed: "Login nahi ho saka", serverFail: "Server se connect nahi ho saka",
+      hello: "Assalam-o-Alaikum,", logout: "Logout",
+      myHours: "Meri Working Hours", specialty: "Specialty", workingHours: "Working Hours", hoursPlaceholder: "Mon-Sat 10am-6pm",
+      update: "Update Karein", updated: "Update ho gaya!",
+      myAppointments: "Mere Appointments", colPatient: "Patient", colDateTime: "Tarikh / Waqt", colStatus: "Status",
+      noAppointments: "Abhi tak koi appointment nahi hai",
+      st_booked: "Book", st_completed: "Mukammal", st_cancelled: "Cancel", st_no_show: "Nahi aaya"
+    },
+    ur: {
+      portalTitle: "ڈاکٹر پورٹل", loginSubtitle: "اپنے کام کے اوقات سنبھالیں اور اپنی اپوائنٹمنٹس دیکھیں",
+      email: "ای میل", password: "پاس ورڈ", signIn: "لاگ ان", loginFailed: "لاگ ان نہیں ہو سکا", serverFail: "سرور سے رابطہ نہیں ہو سکا",
+      hello: "السلام علیکم،", logout: "لاگ آؤٹ",
+      myHours: "میرے کام کے اوقات", specialty: "تخصص", workingHours: "کام کے اوقات", hoursPlaceholder: "پیر تا ہفتہ، صبح 10 تا شام 6",
+      update: "اپڈیٹ کریں", updated: "اپڈیٹ ہو گیا!",
+      myAppointments: "میری اپوائنٹمنٹس", colPatient: "مریض", colDateTime: "تاریخ / وقت", colStatus: "حالت",
+      noAppointments: "ابھی تک کوئی اپوائنٹمنٹ نہیں ہے",
+      st_booked: "بک", st_completed: "مکمل", st_cancelled: "منسوخ", st_no_show: "نہیں آیا"
+    },
+    ar: {
+      portalTitle: "بوابة الطبيب", loginSubtitle: "أدِر ساعات عملك واطّلع على مواعيدك",
+      email: "البريد الإلكتروني", password: "كلمة المرور", signIn: "تسجيل الدخول", loginFailed: "فشل تسجيل الدخول", serverFail: "تعذر الاتصال بالخادم",
+      hello: "مرحباً،", logout: "تسجيل الخروج",
+      myHours: "ساعات عملي", specialty: "التخصص", workingHours: "ساعات العمل", hoursPlaceholder: "السبت-الخميس 10 ص - 6 م",
+      update: "تحديث", updated: "تم التحديث!",
+      myAppointments: "مواعيدي", colPatient: "المريض", colDateTime: "التاريخ / الوقت", colStatus: "الحالة",
+      noAppointments: "لا توجد مواعيد بعد",
+      st_booked: "محجوز", st_completed: "مكتمل", st_cancelled: "ملغى", st_no_show: "لم يحضر"
+    }
+  };
+  const LANG_META = {
+    en:    { dir: "ltr", html: "en",     locale: "en-US" },
+    roman: { dir: "ltr", html: "ur-Latn", locale: "en-GB" },
+    ur:    { dir: "rtl", html: "ur",     locale: "ur-PK" },
+    ar:    { dir: "rtl", html: "ar",     locale: "ar-SA-u-ca-gregory" }
+  };
+
+  let currentLang = "en";
+  let userPickedLang = false;
+  let doctorName = "";
+  let appointments = null;
+
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function t(key) { return (T[currentLang] && T[currentLang][key]) || T.en[key] || key; }
+  function getToken() { return safeGet("doctor_portal_token"); }
 
   function apiFetch(path, options = {}) {
     return fetch(API_BASE + path, {
@@ -90,34 +182,86 @@
     }).then((res) => res.json());
   }
 
+  function renderAppointments() {
+    const el = document.getElementById("appointmentsTable");
+    if (appointments === null) { el.innerHTML = ""; return; }
+    if (!appointments.length) {
+      el.innerHTML = `<div class="empty-state">${esc(t("noAppointments"))}</div>`;
+      return;
+    }
+    const locale = LANG_META[currentLang].locale;
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>${esc(t("colPatient"))}</th><th>${esc(t("colDateTime"))}</th><th>${esc(t("colStatus"))}</th></tr></thead>
+        <tbody>
+          ${appointments.map((a) => `
+            <tr>
+              <td>${esc(a.patientId && a.patientId.name ? a.patientId.name : "-")}</td>
+              <td>${esc(new Date(a.dateTime).toLocaleString(locale))}</td>
+              <td>${esc(t("st_" + a.status))}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  function applyLanguage() {
+    const meta = LANG_META[currentLang];
+    document.documentElement.lang = meta.html;
+    document.documentElement.dir = meta.dir;
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+    document.getElementById("langSelectLogin").value = currentLang;
+    document.getElementById("langSelectPortal").value = currentLang;
+    if (doctorName) document.getElementById("doctorNameLabel").textContent = `${t("hello")} ${doctorName}`;
+    renderAppointments();
+  }
+
+  function changeLang(lang) {
+    if (!T[lang]) return;
+    currentLang = lang;
+    userPickedLang = true;
+    safeSet(LANG_KEY, lang);
+    applyLanguage();
+  }
+
   async function login() {
     const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
     const errorEl = document.getElementById("loginError");
     errorEl.style.display = "none";
 
-    const res = await fetch(API_BASE + "/api/doctor-auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-clinic-id": CLINIC_SUBDOMAIN },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
+    try {
+      const res = await fetch(API_BASE + "/api/doctor-auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-clinic-id": CLINIC_SUBDOMAIN },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
 
-    if (!res.ok) {
-      errorEl.textContent = data.error || "Login failed";
+      if (!res.ok) {
+        errorEl.textContent = t("loginFailed");
+        errorEl.style.display = "block";
+        return;
+      }
+
+      safeSet("doctor_portal_token", data.token);
+      doctorName = data.doctor.name;
+      // Doctor ne khud zaban nahi chuni to clinic ki default zaban lagao
+      if (!userPickedLang && data.clinic && T[data.clinic.language]) currentLang = data.clinic.language;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("portal").style.display = "block";
+      applyLanguage();
+      loadData();
+    } catch (err) {
+      errorEl.textContent = t("serverFail");
       errorEl.style.display = "block";
-      return;
     }
-
-    localStorage.setItem("doctor_portal_token", data.token);
-    document.getElementById("doctorNameLabel").textContent = "Welcome, " + data.doctor.name;
-    document.getElementById("loginScreen").style.display = "none";
-    document.getElementById("portal").style.display = "block";
-    loadData();
   }
 
   function logout() {
-    localStorage.removeItem("doctor_portal_token");
+    safeRemove("doctor_portal_token");
+    doctorName = "";
+    appointments = null;
     document.getElementById("portal").style.display = "none";
     document.getElementById("loginScreen").style.display = "flex";
   }
@@ -127,24 +271,9 @@
     document.getElementById("specialty").value = me.specialty || "";
     document.getElementById("workingHours").value = me.workingHours || "";
 
-    const appointments = await apiFetch("/api/doctor-portal/appointments");
-    const el = document.getElementById("appointmentsTable");
-    if (!appointments.length) {
-      el.innerHTML = `<div class="empty-state">No appointments yet</div>`;
-      return;
-    }
-    el.innerHTML = `
-      <table>
-        <thead><tr><th>Patient</th><th>Date/Time</th><th>Status</th></tr></thead>
-        <tbody>
-          ${appointments.map(a => `
-            <tr>
-              <td>${a.patientId?.name || "-"}</td>
-              <td>${new Date(a.dateTime).toLocaleString()}</td>
-              <td>${a.status}</td>
-            </tr>`).join("")}
-        </tbody>
-      </table>`;
+    const list = await apiFetch("/api/doctor-portal/appointments");
+    appointments = Array.isArray(list) ? list : [];
+    renderAppointments();
   }
 
   async function saveProfile() {
@@ -155,8 +284,13 @@
         workingHours: document.getElementById("workingHours").value,
       }),
     });
-    alert("Updated successfully!");
+    alert(t("updated"));
   }
+
+  // ---- Start ----
+  const saved = safeGet(LANG_KEY);
+  if (saved && T[saved]) { currentLang = saved; userPickedLang = true; }
+  applyLanguage();
 </script>
 
 </body>

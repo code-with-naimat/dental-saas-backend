@@ -16,7 +16,7 @@ const getTenantModels = require("../models/tenant/getTenantModels");
  * @param {Object} data - { clinicName, subdomain, ownerEmail, ownerPassword, planType, price }
  */
 async function provisionClinic(data) {
-  const { clinicName, subdomain, ownerEmail, ownerPassword, planType = "basic", price } = data;
+  const { clinicName, subdomain, ownerEmail, ownerPassword, planType = "basic", price, language = "en" } = data;
 
   const existing = await Clinic.findOne({ subdomain });
   if (existing) {
@@ -31,6 +31,7 @@ async function provisionClinic(data) {
     name: clinicName,
     subdomain,
     ownerEmail,
+    language: ["en", "ur", "roman", "ar"].includes(language) ? language : "en",
     status: "trial",
   });
 

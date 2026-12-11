@@ -1,160 +1,94 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Clinic Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #16302C;
-    --teal-deep: #0F4C46;
-    --teal-mid: #1B6E63;
-    --mint: #E9F2EE;
-    --paper: #FBFAF6;
-    --line: #D8E3DE;
-    --coral: #D8674A;
-    --muted: #6B7C78;
+    --ink: #16302C; --teal-deep: #0F4C46; --teal-mid: #1B6E63;
+    --mint: #E9F2EE; --paper: #FBFAF6; --line: #D8E3DE; --coral: #D8674A; --muted: #6B7C78;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: 'Work Sans', sans-serif;
-    background: var(--paper);
-    color: var(--ink);
-  }
+  body { margin: 0; font-family: 'Work Sans', sans-serif; background: var(--paper); color: var(--ink); }
   h1, h2, h3 { font-family: 'Fraunces', serif; margin: 0; }
 
-  /* ---------- Login screen ---------- */
-  #loginScreen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-  }
-  .login-card {
-    width: 100%;
-    max-width: 380px;
-    background: #fff;
-    border: 1px solid var(--line);
-    padding: 40px 32px;
-  }
-  .login-card h1 { font-size: 28px; color: var(--teal-deep); margin-bottom: 4px; }
-  .login-card p { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
+  /* Urdu / Arabic ke liye font aur line height */
+  html[lang="ur"] body, html[lang="ar"] body,
+  html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ur"] h3,
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3,
+  html[lang="ur"] input, html[lang="ar"] input, html[lang="ur"] select, html[lang="ar"] select,
+  html[lang="ur"] button, html[lang="ar"] button,
+  html[lang="ur"] .stat-card .num, html[lang="ar"] .stat-card .num { font-family: 'Noto Naskh Arabic', 'Work Sans', serif; }
+  html[lang="ur"] body, html[lang="ar"] body { line-height: 1.9; }
+
   label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-  input {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid var(--line);
-    background: var(--paper);
-    font-family: 'Work Sans', sans-serif;
-    font-size: 14px;
-    margin-bottom: 18px;
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); background: var(--paper);
+    font-family: 'Work Sans', sans-serif; font-size: 14px; margin-bottom: 18px;
   }
-  input:focus { outline: 2px solid var(--teal-mid); outline-offset: 1px; }
-  button {
-    cursor: pointer;
-    border: none;
-    font-family: 'Work Sans', sans-serif;
-    font-weight: 500;
-  }
-  .btn-primary {
-    width: 100%;
-    background: var(--teal-deep);
-    color: #fff;
-    padding: 12px;
-    font-size: 14px;
-  }
+  input:focus, select:focus { outline: 2px solid var(--teal-mid); outline-offset: 1px; }
+  button { cursor: pointer; border: none; font-family: 'Work Sans', sans-serif; font-weight: 500; }
+  .btn-primary { width: 100%; background: var(--teal-deep); color: #fff; padding: 12px; font-size: 14px; }
   .btn-primary:hover { background: var(--teal-mid); }
+  .btn-sm { width: auto; padding: 9px 18px; }
+  .lang-select { border: 1px solid var(--line); background: #fff; padding: 7px 9px; font-size: 13px; color: var(--ink); }
+
+  /* ---------- Login ---------- */
+  #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .login-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid var(--line); padding: 40px 32px; }
+  .login-lang { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+  .login-card h1 { font-size: 28px; color: var(--teal-deep); margin-bottom: 4px; }
+  .login-card p.sub { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
   #loginError { color: var(--coral); font-size: 13px; margin-top: 4px; display: none; }
 
-  /* ---------- Dashboard shell ---------- */
+  /* ---------- Shell ---------- */
   #dashboard { display: none; min-height: 100vh; }
-  .sidebar {
-    width: 220px;
-    background: var(--teal-deep);
-    color: #fff;
-    padding: 28px 0;
-    position: fixed;
-    top: 0; bottom: 0; left: 0;
-  }
+  .sidebar { width: 220px; background: var(--teal-deep); color: #fff; padding: 28px 0; position: fixed; top: 0; bottom: 0; inset-inline-start: 0; overflow-y: auto; }
   .sidebar h2 { font-size: 19px; padding: 0 24px 24px; color: #fff; }
-  .nav-item {
-    padding: 12px 24px;
-    font-size: 14px;
-    cursor: pointer;
-    color: #CFE3DE;
-    border-left: 3px solid transparent;
-  }
+  .nav-item { padding: 12px 24px; font-size: 14px; cursor: pointer; color: #CFE3DE; border-inline-start: 3px solid transparent; }
   .nav-item:hover { background: rgba(255,255,255,0.06); }
-  .nav-item.active {
-    color: #fff;
-    border-left-color: var(--coral);
-    background: rgba(255,255,255,0.08);
-  }
-  .main { margin-left: 220px; padding: 32px 40px; }
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 28px;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 16px;
-  }
+  .nav-item.active { color: #fff; border-inline-start-color: var(--coral); background: rgba(255,255,255,0.08); }
+  .main { margin-inline-start: 220px; padding: 32px 40px; flex: 1; min-width: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
   .topbar h1 { font-size: 24px; }
-  #logoutBtn {
-    background: none;
-    color: var(--muted);
-    font-size: 13px;
-    text-decoration: underline;
-  }
+  .topbar-actions { display: flex; align-items: center; gap: 14px; }
+  #logoutBtn { background: none; color: var(--muted); font-size: 13px; text-decoration: underline; }
 
-  .stats-row { display: flex; gap: 16px; margin-bottom: 32px; }
-  .stat-card {
-    flex: 1;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--teal-mid);
-    padding: 18px 20px;
-  }
+  .stats-row { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .stat-card { flex: 1; min-width: 160px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--teal-mid); padding: 18px 20px; }
   .stat-card .num { font-family: 'Fraunces', serif; font-size: 30px; color: var(--teal-deep); }
   .stat-card .label { font-size: 13px; color: var(--muted); }
 
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; background: #fff; }
-  th, td {
-    text-align: right;
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
-  }
+  th, td { text-align: start; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
-  .badge {
-    padding: 3px 10px;
-    font-size: 12px;
-    border-radius: 2px;
-  }
+  td a { color: var(--teal-mid); }
+  .badge { padding: 3px 10px; font-size: 12px; border-radius: 2px; white-space: nowrap; }
   .badge-booked { background: #EAF1FB; color: #2E5C9A; }
-  .badge-completed { background: var(--mint); color: var(--teal-deep); }
-  .badge-cancelled { background: #FBEAEA; color: var(--coral); }
-  .badge-unpaid { background: #FBEAEA; color: var(--coral); }
-  .badge-paid { background: var(--mint); color: var(--teal-deep); }
+  .badge-completed, .badge-paid { background: var(--mint); color: var(--teal-deep); }
+  .badge-cancelled, .badge-unpaid, .badge-no_show { background: #FBEAEA; color: var(--coral); }
 
-  .empty-state {
-    padding: 40px 20px;
-    text-align: center;
-    color: var(--muted);
-    background: #fff;
-    border: 1px dashed var(--line);
-    font-size: 14px;
-  }
+  .empty-state { padding: 40px 20px; text-align: center; color: var(--muted); background: #fff; border: 1px dashed var(--line); font-size: 14px; }
+  .panel-box { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--teal-mid); padding: 20px 24px; margin-bottom: 20px; max-width: 460px; }
+  .panel-box h3 { font-size: 16px; margin-bottom: 10px; }
+  .panel-box p { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .form-box { display: none; background: #fff; border: 1px solid var(--line); padding: 18px; margin-bottom: 16px; max-width: 460px; }
+  .intro { color: var(--muted); font-size: 14px; margin-bottom: 20px; max-width: 640px; }
+  .lang-select-wide { width: 100%; margin-bottom: 14px; padding: 10px; }
   .section { display: none; }
   .section.active { display: block; }
-  .clinic-id-note {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 16px;
+  #addPatientBtn, #addDoctorBtn { margin-bottom: 16px; }
+
+  @media (max-width: 800px) {
+    .sidebar { position: static; width: 100%; display: flex; flex-wrap: wrap; padding: 12px; }
+    .sidebar h2 { width: 100%; padding: 0 12px 8px; }
+    .nav-item { padding: 8px 12px; border-inline-start: none; }
+    #dashboard { flex-direction: column; }
+    .main { margin-inline-start: 0; padding: 20px; }
   }
 </style>
 </head>
@@ -163,81 +97,130 @@
 <!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-card">
-    <h1>Clinic Dashboard</h1>
-    <p>Sign in to your clinic account</p>
-    <label for="email">Email</label>
-    <input type="email" id="email" placeholder="owner@clinic.com">
-    <label for="password">Password</label>
-    <input type="password" id="password" placeholder="••••••••">
-    <button class="btn-primary" onclick="login()">Sign In</button>
+    <div class="login-lang">
+      <select class="lang-select" id="langSelectLogin" onchange="changeLang(this.value)" aria-label="Language">
+        <option value="en">English</option>
+        <option value="roman">Roman Urdu</option>
+        <option value="ur">اردو</option>
+        <option value="ar">العربية</option>
+      </select>
+    </div>
+    <h1 data-i18n="dashTitle">Clinic Dashboard</h1>
+    <p class="sub" data-i18n="loginSubtitle">Sign in to your clinic account</p>
+    <label for="email" data-i18n="email">Email</label>
+    <input type="email" id="email" dir="ltr" placeholder="owner@clinic.com">
+    <label for="password" data-i18n="password">Password</label>
+    <input type="password" id="password" dir="ltr" placeholder="••••••••" onkeypress="if(event.key==='Enter') login()">
+    <button class="btn-primary" onclick="login()" data-i18n="signIn">Sign In</button>
     <p id="loginError"></p>
-  <p style="text-align: center; font-size: 13px; margin-top: 15px;">
-  Don't have a clinic account? <a href="signup.html" style="color: #1B6E63;">Sign Up</a>
-</p>
-</div>
+  </div>
 </div>
 
 <!-- DASHBOARD -->
 <div id="dashboard">
   <div class="sidebar">
     <h2 id="clinicNameLabel">Clinic</h2>
-    <div class="nav-item active" data-section="overview" onclick="showSection('overview')">Overview</div>
-    <div class="nav-item" data-section="appointments" onclick="showSection('appointments')">Appointments</div>
-    <div class="nav-item" data-section="patients" onclick="showSection('patients')">Patients</div>
-    <div class="nav-item" data-section="doctors" onclick="showSection('doctors')">Doctors</div>
-    <div class="nav-item" data-section="invoices" onclick="showSection('invoices')">Invoices</div>
-    <div class="nav-item" data-section="reviews" onclick="showSection('reviews')">Reviews</div>
+    <div class="nav-item active" data-section="overview" data-i18n="navOverview" onclick="showSection('overview')">Overview</div>
+    <div class="nav-item" data-section="appointments" data-i18n="navAppointments" onclick="showSection('appointments')">Appointments</div>
+    <div class="nav-item" data-section="patients" data-i18n="navPatients" onclick="showSection('patients')">Patients</div>
+    <div class="nav-item" data-section="doctors" data-i18n="navDoctors" onclick="showSection('doctors')">Doctors</div>
+    <div class="nav-item" data-section="invoices" data-i18n="navInvoices" onclick="showSection('invoices')">Invoices</div>
+    <div class="nav-item" data-section="reviews" data-i18n="navReviews" onclick="showSection('reviews')">Reviews</div>
+    <div class="nav-item" data-section="paymentSettings" data-i18n="navPaymentSettings" onclick="showSection('paymentSettings')">Payment Settings</div>
+    <div class="nav-item" data-section="settings" data-i18n="navSettings" onclick="showSection('settings')">Settings</div>
   </div>
 
   <div class="main">
     <div class="topbar">
       <h1 id="sectionTitle">Overview</h1>
-      <button id="logoutBtn" onclick="logout()">Logout</button>
+      <div class="topbar-actions">
+        <select class="lang-select" id="langSelectDash" onchange="changeLang(this.value)" aria-label="Language">
+          <option value="en">English</option>
+          <option value="roman">Roman Urdu</option>
+          <option value="ur">اردو</option>
+          <option value="ar">العربية</option>
+        </select>
+        <button id="logoutBtn" onclick="logout()" data-i18n="logout">Logout</button>
+      </div>
     </div>
 
     <div id="overview" class="section active">
       <div class="stats-row">
-        <div class="stat-card"><div class="num" id="statAppointments">-</div><div class="label">Total Appointments</div></div>
-        <div class="stat-card"><div class="num" id="statInvoices">-</div><div class="label">Invoices Generated</div></div>
-        <div class="stat-card"><div class="num" id="statReviews">-</div><div class="label">Reviews Received</div></div>
+        <div class="stat-card"><div class="num" id="statAppointments">-</div><div class="label" data-i18n="statAppointments">Total Appointments</div></div>
+        <div class="stat-card"><div class="num" id="statInvoices">-</div><div class="label" data-i18n="statInvoices">Invoices Generated</div></div>
+        <div class="stat-card"><div class="num" id="statReviews">-</div><div class="label" data-i18n="statReviews">Reviews Received</div></div>
       </div>
     </div>
 
-    <div id="appointments" class="section">
-      <div id="appointmentsTable"></div>
-    </div>
+    <div id="appointments" class="section"><div id="appointmentsTable" class="table-wrap"></div></div>
 
     <div id="patients" class="section">
-      <button class="btn-primary" style="width:auto; padding:9px 18px; margin-bottom:16px;" onclick="openPatientForm()">+ Naya Patient</button>
-      <div id="patientForm" style="display:none; background:#fff; border:1px solid var(--line); padding:18px; margin-bottom:16px;">
+      <button id="addPatientBtn" class="btn-primary btn-sm" onclick="openPatientForm()" data-i18n="addPatient">+ New Patient</button>
+      <div id="patientForm" class="form-box">
         <input type="hidden" id="patientId">
-        <label>Naam</label><input type="text" id="patientName">
-        <label>Phone</label><input type="text" id="patientPhone">
-        <label>Email</label><input type="text" id="patientEmail">
-        <label>History Notes</label><input type="text" id="patientNotes">
-        <button class="btn-primary" style="width:auto; padding:9px 18px;" onclick="savePatient()">Save</button>
+        <label data-i18n="colName">Name</label><input type="text" id="patientName">
+        <label data-i18n="colPhone">Phone</label><input type="text" id="patientPhone" dir="ltr">
+        <label data-i18n="colEmail">Email</label><input type="text" id="patientEmail" dir="ltr">
+        <label data-i18n="fNotes">History Notes</label><input type="text" id="patientNotes">
+        <button class="btn-primary btn-sm" onclick="savePatient()" data-i18n="save">Save</button>
       </div>
-      <div id="patientsTable"></div>
+      <div id="patientsTable" class="table-wrap"></div>
     </div>
 
     <div id="doctors" class="section">
-      <button class="btn-primary" style="width:auto; padding:9px 18px; margin-bottom:16px;" onclick="openDoctorForm()">+ Naya Doctor</button>
-      <div id="doctorForm" style="display:none; background:#fff; border:1px solid var(--line); padding:18px; margin-bottom:16px;">
+      <button id="addDoctorBtn" class="btn-primary btn-sm" onclick="openDoctorForm()" data-i18n="addDoctor">+ New Doctor</button>
+      <div id="doctorForm" class="form-box">
         <input type="hidden" id="doctorId">
-        <label>Naam</label><input type="text" id="doctorName">
-        <label>Specialty</label><input type="text" id="doctorSpecialty">
-        <label>Working Hours</label><input type="text" id="doctorHours" placeholder="Mon-Sat 10am-6pm">
-        <button class="btn-primary" style="width:auto; padding:9px 18px;" onclick="saveDoctor()">Save</button>
+        <label data-i18n="colName">Name</label><input type="text" id="doctorName">
+        <label data-i18n="colSpecialty">Specialty</label><input type="text" id="doctorSpecialty">
+        <label data-i18n="colHours">Working Hours</label><input type="text" id="doctorHours" data-i18n-placeholder="hoursPlaceholder" placeholder="Mon-Sat 10am-6pm">
+        <button class="btn-primary btn-sm" onclick="saveDoctor()" data-i18n="save">Save</button>
       </div>
-      <div id="doctorsTable"></div>
+      <div id="doctorsTable" class="table-wrap"></div>
     </div>
 
-    <div id="invoices" class="section">
-      <div id="invoicesTable"></div>
+    <div id="invoices" class="section"><div id="invoicesTable" class="table-wrap"></div></div>
+    <div id="reviews" class="section"><div id="reviewsTable" class="table-wrap"></div></div>
+
+    <div id="paymentSettings" class="section">
+      <p class="intro" data-i18n="payIntro"></p>
+
+      <div class="panel-box">
+        <h3 data-i18n="stripeTitle">Stripe</h3>
+        <p><span data-i18n="statusLabel">Status:</span> <span id="stripeStatus"></span></p>
+        <button class="btn-primary btn-sm" onclick="connectStripe()" data-i18n="connectStripe">Connect Stripe Account</button>
+      </div>
+
+      <div class="panel-box">
+        <h3 data-i18n="jazzTitle">JazzCash</h3>
+        <p><span data-i18n="statusLabel">Status:</span> <span id="jazzcashStatus"></span></p>
+        <label data-i18n="fMerchantId">Merchant ID</label><input type="text" id="jazzcashMerchantId" dir="ltr">
+        <label data-i18n="password">Password</label><input type="password" id="jazzcashPassword" dir="ltr">
+        <label data-i18n="fSalt">Integrity Salt</label><input type="text" id="jazzcashSalt" dir="ltr">
+        <button class="btn-primary btn-sm" onclick="saveJazzcash()" data-i18n="save">Save</button>
+      </div>
+
+      <div class="panel-box">
+        <h3 data-i18n="easyTitle">EasyPaisa</h3>
+        <p><span data-i18n="statusLabel">Status:</span> <span id="easypaisaStatus"></span></p>
+        <label data-i18n="fStoreId">Store ID</label><input type="text" id="easypaisaStoreId" dir="ltr">
+        <label data-i18n="fHashKey">Hash Key</label><input type="password" id="easypaisaHashKey" dir="ltr">
+        <button class="btn-primary btn-sm" onclick="saveEasypaisa()" data-i18n="save">Save</button>
+      </div>
     </div>
 
-    <div id="reviews" class="section">
-      <div id="reviewsTable"></div>
+    <div id="settings" class="section">
+      <div class="panel-box">
+        <h3 data-i18n="clinicLangTitle">Clinic language</h3>
+        <p data-i18n="clinicLangHelp"></p>
+        <select class="lang-select lang-select-wide" id="clinicLangSelect">
+          <option value="en">English</option>
+          <option value="roman">Roman Urdu</option>
+          <option value="ur">اردو</option>
+          <option value="ar">العربية</option>
+        </select>
+        <button class="btn-primary btn-sm" onclick="saveClinicLang()" data-i18n="save">Save</button>
+      </div>
     </div>
   </div>
 </div>
@@ -245,9 +228,150 @@
 <script>
   // Backend URL — deploy karne ke baad isay apne actual server URL se replace karein
   const API_BASE = "https://dental-saas-backend-s9d8.onrender.com";
+  const LANG_KEY = "dashboard_lang";
 
-  function getToken() { return localStorage.getItem("dental_saas_token"); }
-  function getClinicSubdomain() { return localStorage.getItem("dental_saas_subdomain"); }
+  // ---- Translations ----
+  // Nayi zaban add karni ho to yahan ek aur block (aur LANG_META mein ek entry) add karein.
+  const T = {
+    en: {
+      dashTitle: "Clinic Dashboard", loginSubtitle: "Sign in to your clinic account",
+      email: "Email", password: "Password", signIn: "Sign In", loginFailed: "Login failed", serverFail: "Could not connect to the server", logout: "Logout",
+      navOverview: "Overview", navAppointments: "Appointments", navPatients: "Patients", navDoctors: "Doctors",
+      navInvoices: "Invoices", navReviews: "Reviews", navPaymentSettings: "Payment Settings", navSettings: "Settings",
+      statAppointments: "Total Appointments", statInvoices: "Invoices Generated", statReviews: "Reviews Received",
+      colPatient: "Patient", colDoctor: "Doctor", colDateTime: "Date / Time", colSource: "Source", colStatus: "Status",
+      colName: "Name", colPhone: "Phone", colEmail: "Email", colNotes: "Notes", colSpecialty: "Specialty", colHours: "Working Hours",
+      colLogin: "Login", colAmount: "Amount", colPdf: "PDF", colRating: "Rating", colComment: "Comment",
+      src_call: "Call", src_chat: "Chat", src_website: "Website", src_manual: "Manual",
+      st_booked: "Booked", st_completed: "Completed", st_cancelled: "Cancelled", st_no_show: "No show",
+      inv_paid: "Paid", inv_unpaid: "Unpaid", viewPdf: "View",
+      noAppointments: "No appointments yet", noPatients: "No patients yet", noDoctors: "No doctors yet",
+      noInvoices: "No invoices yet", noReviews: "No reviews yet",
+      addPatient: "+ New Patient", addDoctor: "+ New Doctor", fNotes: "History Notes", hoursPlaceholder: "Mon-Sat 10am-6pm",
+      save: "Save", edit: "Edit", del: "Delete", confirmDelete: "Delete this record?", notSet: "Not set", setLogin: "Set Login",
+      promptDocEmail: "Doctor's email:", promptDocPass: "Set a password for the doctor:",
+      loginSetDone: "Doctor login created. The doctor can now sign in from the doctor portal.",
+      payIntro: "These settings are only for patient invoice payments. When a patient pays your clinic, the money goes straight to the account you connect here (separate from your monthly SaaS subscription).",
+      stripeTitle: "Stripe (International Patients)", jazzTitle: "JazzCash", easyTitle: "EasyPaisa",
+      statusLabel: "Status:", stLoading: "Loading...", stConnected: "✅ Connected", stIncomplete: "⏳ Onboarding incomplete", stNot: "Not connected",
+      connectStripe: "Connect Stripe Account", fMerchantId: "Merchant ID", fSalt: "Integrity Salt", fStoreId: "Store ID", fHashKey: "Hash Key",
+      jazzSaved: "JazzCash connected!", easySaved: "EasyPaisa connected!", genericError: "Something went wrong",
+      clinicLangTitle: "Clinic language",
+      clinicLangHelp: "Default language of your clinic's website, AI receptionist and phone calls. Visitors can still choose a language, and the AI replies in whatever language the patient writes.",
+      langSaved: "Language saved"
+    },
+    roman: {
+      dashTitle: "Clinic Dashboard", loginSubtitle: "Apne clinic account mein sign in karein",
+      email: "Email", password: "Password", signIn: "Sign In", loginFailed: "Login nahi ho saka", serverFail: "Server se connect nahi ho saka", logout: "Logout",
+      navOverview: "Overview", navAppointments: "Appointments", navPatients: "Patients", navDoctors: "Doctors",
+      navInvoices: "Invoices", navReviews: "Reviews", navPaymentSettings: "Payment Settings", navSettings: "Settings",
+      statAppointments: "Kul Appointments", statInvoices: "Banne wali Invoices", statReviews: "Mile hue Reviews",
+      colPatient: "Patient", colDoctor: "Doctor", colDateTime: "Tarikh / Waqt", colSource: "Zariya", colStatus: "Status",
+      colName: "Naam", colPhone: "Phone", colEmail: "Email", colNotes: "Notes", colSpecialty: "Specialty", colHours: "Working Hours",
+      colLogin: "Login", colAmount: "Raqam", colPdf: "PDF", colRating: "Rating", colComment: "Comment",
+      src_call: "Call", src_chat: "Chat", src_website: "Website", src_manual: "Manual",
+      st_booked: "Book", st_completed: "Mukammal", st_cancelled: "Cancel", st_no_show: "Nahi aaya",
+      inv_paid: "Ada ho gayi", inv_unpaid: "Baaqi", viewPdf: "Dekhein",
+      noAppointments: "Abhi tak koi appointment nahi hai", noPatients: "Abhi tak koi patient nahi hai", noDoctors: "Abhi tak koi doctor nahi hai",
+      noInvoices: "Abhi tak koi invoice nahi bani", noReviews: "Abhi tak koi review nahi mila",
+      addPatient: "+ Naya Patient", addDoctor: "+ Naya Doctor", fNotes: "History Notes", hoursPlaceholder: "Mon-Sat 10am-6pm",
+      save: "Save", edit: "Edit", del: "Delete", confirmDelete: "Kya ye record delete karna hai?", notSet: "Set nahi", setLogin: "Set Login",
+      promptDocEmail: "Doctor ka email:", promptDocPass: "Doctor ke liye password set karein:",
+      loginSetDone: "Doctor ka login ban gaya. Ab doctor, doctor portal se login kar sakta hai.",
+      payIntro: "Ye settings sirf patient invoice payments ke liye hain. Jab patient aap ki clinic ko fees dega, paisa seedha yahan connect kiye gaye account mein jayega (aap ki monthly SaaS subscription se alag).",
+      stripeTitle: "Stripe (International Patients)", jazzTitle: "JazzCash", easyTitle: "EasyPaisa",
+      statusLabel: "Status:", stLoading: "Load ho raha hai...", stConnected: "✅ Connected", stIncomplete: "⏳ Onboarding adhoori hai", stNot: "Connected nahi",
+      connectStripe: "Stripe Account Connect Karein", fMerchantId: "Merchant ID", fSalt: "Integrity Salt", fStoreId: "Store ID", fHashKey: "Hash Key",
+      jazzSaved: "JazzCash connect ho gaya!", easySaved: "EasyPaisa connect ho gaya!", genericError: "Kuch ghalat ho gaya",
+      clinicLangTitle: "Clinic ki zaban",
+      clinicLangHelp: "Aap ki clinic ki website, AI receptionist aur phone call ki default zaban. Visitor apni zaban khud chun sakta hai, aur AI patient jis zaban mein likhe usi mein jawab deta hai.",
+      langSaved: "Zaban save ho gayi"
+    },
+    ur: {
+      dashTitle: "کلینک ڈیش بورڈ", loginSubtitle: "اپنے کلینک اکاؤنٹ میں لاگ ان کریں",
+      email: "ای میل", password: "پاس ورڈ", signIn: "لاگ ان", loginFailed: "لاگ ان نہیں ہو سکا", serverFail: "سرور سے رابطہ نہیں ہو سکا", logout: "لاگ آؤٹ",
+      navOverview: "خلاصہ", navAppointments: "اپوائنٹمنٹس", navPatients: "مریض", navDoctors: "ڈاکٹرز",
+      navInvoices: "انوائسز", navReviews: "تبصرے", navPaymentSettings: "ادائیگی کی ترتیبات", navSettings: "ترتیبات",
+      statAppointments: "کل اپوائنٹمنٹس", statInvoices: "بنائی گئی انوائسز", statReviews: "موصول تبصرے",
+      colPatient: "مریض", colDoctor: "ڈاکٹر", colDateTime: "تاریخ / وقت", colSource: "ذریعہ", colStatus: "حالت",
+      colName: "نام", colPhone: "فون", colEmail: "ای میل", colNotes: "نوٹس", colSpecialty: "تخصص", colHours: "کام کے اوقات",
+      colLogin: "لاگ ان", colAmount: "رقم", colPdf: "پی ڈی ایف", colRating: "ریٹنگ", colComment: "تبصرہ",
+      src_call: "کال", src_chat: "چیٹ", src_website: "ویب سائٹ", src_manual: "دستی",
+      st_booked: "بک", st_completed: "مکمل", st_cancelled: "منسوخ", st_no_show: "نہیں آیا",
+      inv_paid: "ادا شدہ", inv_unpaid: "غیر ادا شدہ", viewPdf: "دیکھیں",
+      noAppointments: "ابھی تک کوئی اپوائنٹمنٹ نہیں ہے", noPatients: "ابھی تک کوئی مریض نہیں ہے", noDoctors: "ابھی تک کوئی ڈاکٹر نہیں ہے",
+      noInvoices: "ابھی تک کوئی انوائس نہیں بنی", noReviews: "ابھی تک کوئی تبصرہ نہیں ملا",
+      addPatient: "+ نیا مریض", addDoctor: "+ نیا ڈاکٹر", fNotes: "طبی نوٹس", hoursPlaceholder: "پیر تا ہفتہ، صبح 10 تا شام 6",
+      save: "محفوظ کریں", edit: "ترمیم", del: "حذف", confirmDelete: "کیا یہ ریکارڈ حذف کرنا ہے؟", notSet: "مقرر نہیں", setLogin: "لاگ ان بنائیں",
+      promptDocEmail: "ڈاکٹر کی ای میل:", promptDocPass: "ڈاکٹر کے لیے پاس ورڈ مقرر کریں:",
+      loginSetDone: "ڈاکٹر کا لاگ ان بن گیا۔ اب ڈاکٹر ڈاکٹر پورٹل سے لاگ ان کر سکتا ہے۔",
+      payIntro: "یہ ترتیبات صرف مریضوں کی انوائس ادائیگیوں کے لیے ہیں۔ جب مریض آپ کے کلینک کو فیس دے گا تو رقم سیدھی یہاں جوڑے گئے اکاؤنٹ میں جائے گی (آپ کی ماہانہ سبسکرپشن سے الگ)۔",
+      stripeTitle: "سٹرائپ (بین الاقوامی مریض)", jazzTitle: "جیز کیش", easyTitle: "ایزی پیسہ",
+      statusLabel: "حالت:", stLoading: "لوڈ ہو رہا ہے...", stConnected: "✅ جڑا ہوا ہے", stIncomplete: "⏳ سیٹ اپ ادھورا ہے", stNot: "جڑا ہوا نہیں",
+      connectStripe: "سٹرائپ اکاؤنٹ جوڑیں", fMerchantId: "مرچنٹ آئی ڈی", fSalt: "انٹیگریٹی سالٹ", fStoreId: "سٹور آئی ڈی", fHashKey: "ہیش کی",
+      jazzSaved: "جیز کیش جڑ گیا!", easySaved: "ایزی پیسہ جڑ گیا!", genericError: "کچھ غلط ہو گیا",
+      clinicLangTitle: "کلینک کی زبان",
+      clinicLangHelp: "آپ کے کلینک کی ویب سائٹ، اے آئی ریسپشنسٹ اور فون کالز کی ڈیفالٹ زبان۔ وزیٹر اپنی زبان خود چن سکتا ہے، اور اے آئی مریض جس زبان میں لکھے اسی میں جواب دیتا ہے۔",
+      langSaved: "زبان محفوظ ہو گئی"
+    },
+    ar: {
+      dashTitle: "لوحة تحكم العيادة", loginSubtitle: "سجّل الدخول إلى حساب عيادتك",
+      email: "البريد الإلكتروني", password: "كلمة المرور", signIn: "تسجيل الدخول", loginFailed: "فشل تسجيل الدخول", serverFail: "تعذر الاتصال بالخادم", logout: "تسجيل الخروج",
+      navOverview: "نظرة عامة", navAppointments: "المواعيد", navPatients: "المرضى", navDoctors: "الأطباء",
+      navInvoices: "الفواتير", navReviews: "التقييمات", navPaymentSettings: "إعدادات الدفع", navSettings: "الإعدادات",
+      statAppointments: "إجمالي المواعيد", statInvoices: "الفواتير المُصدرة", statReviews: "التقييمات المستلمة",
+      colPatient: "المريض", colDoctor: "الطبيب", colDateTime: "التاريخ / الوقت", colSource: "المصدر", colStatus: "الحالة",
+      colName: "الاسم", colPhone: "الهاتف", colEmail: "البريد الإلكتروني", colNotes: "ملاحظات", colSpecialty: "التخصص", colHours: "ساعات العمل",
+      colLogin: "الدخول", colAmount: "المبلغ", colPdf: "PDF", colRating: "التقييم", colComment: "التعليق",
+      src_call: "مكالمة", src_chat: "دردشة", src_website: "الموقع", src_manual: "يدوي",
+      st_booked: "محجوز", st_completed: "مكتمل", st_cancelled: "ملغى", st_no_show: "لم يحضر",
+      inv_paid: "مدفوعة", inv_unpaid: "غير مدفوعة", viewPdf: "عرض",
+      noAppointments: "لا توجد مواعيد بعد", noPatients: "لا يوجد مرضى بعد", noDoctors: "لا يوجد أطباء بعد",
+      noInvoices: "لا توجد فواتير بعد", noReviews: "لا توجد تقييمات بعد",
+      addPatient: "+ مريض جديد", addDoctor: "+ طبيب جديد", fNotes: "ملاحظات التاريخ المرضي", hoursPlaceholder: "السبت-الخميس 10 ص - 6 م",
+      save: "حفظ", edit: "تعديل", del: "حذف", confirmDelete: "هل تريد حذف هذا السجل؟", notSet: "غير محدد", setLogin: "إنشاء حساب دخول",
+      promptDocEmail: "البريد الإلكتروني للطبيب:", promptDocPass: "عيّن كلمة مرور للطبيب:",
+      loginSetDone: "تم إنشاء حساب الطبيب. يمكنه الآن تسجيل الدخول من بوابة الطبيب.",
+      payIntro: "هذه الإعدادات خاصة بمدفوعات فواتير المرضى فقط. عندما يدفع المريض لعيادتك، يذهب المبلغ مباشرة إلى الحساب الذي تربطه هنا (بمعزل عن اشتراكك الشهري في المنصة).",
+      stripeTitle: "Stripe (المرضى الدوليون)", jazzTitle: "JazzCash", easyTitle: "EasyPaisa",
+      statusLabel: "الحالة:", stLoading: "جارٍ التحميل...", stConnected: "✅ متصل", stIncomplete: "⏳ الإعداد غير مكتمل", stNot: "غير متصل",
+      connectStripe: "ربط حساب Stripe", fMerchantId: "معرّف التاجر", fSalt: "Integrity Salt", fStoreId: "معرّف المتجر", fHashKey: "Hash Key",
+      jazzSaved: "تم ربط JazzCash!", easySaved: "تم ربط EasyPaisa!", genericError: "حدث خطأ ما",
+      clinicLangTitle: "لغة العيادة",
+      clinicLangHelp: "اللغة الافتراضية لموقع عيادتك ومساعد الاستقبال الذكي والمكالمات الهاتفية. يمكن للزائر اختيار لغته، ويرد المساعد الذكي بلغة المريض.",
+      langSaved: "تم حفظ اللغة"
+    }
+  };
+  const LANG_META = {
+    en:    { dir: "ltr", html: "en",      locale: "en-US" },
+    roman: { dir: "ltr", html: "ur-Latn", locale: "en-GB" },
+    ur:    { dir: "rtl", html: "ur",      locale: "ur-PK" },
+    ar:    { dir: "rtl", html: "ar",      locale: "ar-SA-u-ca-gregory" }
+  };
+  const SECTION_KEYS = {
+    overview: "navOverview", appointments: "navAppointments", patients: "navPatients", doctors: "navDoctors",
+    invoices: "navInvoices", reviews: "navReviews", paymentSettings: "navPaymentSettings", settings: "navSettings"
+  };
+
+  let currentLang = "en";
+  let userPickedLang = false;
+  let loggedIn = false;
+  let currentSection = "overview";
+  const state = { appointments: null, invoices: null, reviews: null, patients: null, doctors: null, pay: null };
+
+  // ---- Helpers ----
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  // Patient ka naam/notes chat se aa sakte hain, isliye screen par dikhane se pehle hamesha escape karein
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function t(key) { return (T[currentLang] && T[currentLang][key]) || T.en[key] || key; }
+  function asArray(x) { return Array.isArray(x) ? x : []; }
+  function getToken() { return safeGet("dental_saas_token"); }
+  function getClinicSubdomain() { return safeGet("dental_saas_subdomain"); }
 
   function apiFetch(path, options = {}) {
     return fetch(API_BASE + path, {
@@ -261,6 +385,30 @@
     }).then((res) => res.json());
   }
 
+  function emptyState(key) { return `<div class="empty-state">${esc(t(key))}</div>`; }
+
+  // ---- Language ----
+  function applyLanguage() {
+    const meta = LANG_META[currentLang];
+    document.documentElement.lang = meta.html;
+    document.documentElement.dir = meta.dir;
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+    document.getElementById("langSelectLogin").value = currentLang;
+    document.getElementById("langSelectDash").value = currentLang;
+    document.getElementById("sectionTitle").textContent = t(SECTION_KEYS[currentSection]);
+    if (loggedIn) renderAll();
+  }
+
+  function changeLang(lang) {
+    if (!T[lang]) return;
+    currentLang = lang;
+    userPickedLang = true;
+    safeSet(LANG_KEY, lang);
+    applyLanguage();
+  }
+
+  // ---- Auth ----
   async function login() {
     const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
@@ -276,73 +424,106 @@
       const data = await res.json();
 
       if (!res.ok) {
-        errorEl.textContent = data.error || "Login failed";
+        errorEl.textContent = t("loginFailed");
         errorEl.style.display = "block";
         return;
       }
 
-      localStorage.setItem("dental_saas_token", data.token);
-      localStorage.setItem("dental_saas_subdomain", data.clinic.subdomain);
+      safeSet("dental_saas_token", data.token);
+      safeSet("dental_saas_subdomain", data.clinic.subdomain);
       document.getElementById("clinicNameLabel").textContent = data.clinic.name;
+      document.getElementById("clinicLangSelect").value = T[data.clinic.language] ? data.clinic.language : "en";
+      // Admin ne khud zaban nahi chuni to clinic ki default zaban lagao
+      if (!userPickedLang && T[data.clinic.language]) currentLang = data.clinic.language;
 
+      loggedIn = true;
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("dashboard").style.display = "flex";
+      applyLanguage();
       loadAllData();
     } catch (err) {
-      errorEl.textContent = "Could not connect to server";
+      errorEl.textContent = t("serverFail");
       errorEl.style.display = "block";
     }
   }
 
   function logout() {
-    localStorage.removeItem("dental_saas_token");
-    localStorage.removeItem("dental_saas_subdomain");
+    safeRemove("dental_saas_token");
+    safeRemove("dental_saas_subdomain");
+    loggedIn = false;
+    Object.keys(state).forEach((k) => { state[k] = null; });
     document.getElementById("dashboard").style.display = "none";
     document.getElementById("loginScreen").style.display = "flex";
   }
 
   function showSection(name) {
+    currentSection = name;
     document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
     document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
     document.getElementById(name).classList.add("active");
     document.querySelector(`.nav-item[data-section="${name}"]`).classList.add("active");
-    document.getElementById("sectionTitle").textContent =
-      name.charAt(0).toUpperCase() + name.slice(1);
+    document.getElementById("sectionTitle").textContent = t(SECTION_KEYS[name]);
   }
 
-  function emptyState(msg) {
-    return `<div class="empty-state">${msg}</div>`;
-  }
-
+  // ---- Data ----
   async function loadAllData() {
-    const [appointments, invoices, reviews, patients, doctors] = await Promise.all([
-      apiFetch("/api/appointments"),
-      apiFetch("/api/invoices"),
-      apiFetch("/api/reviews"),
-      apiFetch("/api/patients"),
-      apiFetch("/api/doctors"),
-    ]);
+    try {
+      const [appointments, invoices, reviews, patients, doctors] = await Promise.all([
+        apiFetch("/api/appointments"), apiFetch("/api/invoices"), apiFetch("/api/reviews"),
+        apiFetch("/api/patients"), apiFetch("/api/doctors"),
+      ]);
+      state.appointments = asArray(appointments);
+      state.invoices = asArray(invoices);
+      state.reviews = asArray(reviews);
+      state.patients = asArray(patients);
+      state.doctors = asArray(doctors);
+    } catch (err) {
+      console.error("Data load error:", err);
+    }
+    renderAll();
+    loadPaymentStatus();
+  }
 
-    document.getElementById("statAppointments").textContent = appointments.length || 0;
-    document.getElementById("statInvoices").textContent = invoices.length || 0;
-    document.getElementById("statReviews").textContent = reviews.length || 0;
+  function renderAll() {
+    document.getElementById("statAppointments").textContent = state.appointments ? state.appointments.length : "-";
+    document.getElementById("statInvoices").textContent = state.invoices ? state.invoices.length : "-";
+    document.getElementById("statReviews").textContent = state.reviews ? state.reviews.length : "-";
+    renderAppointments(); renderPatients(); renderDoctors(); renderInvoices(); renderReviews(); renderPaymentStatus();
+  }
 
-    renderAppointments(appointments);
-    renderInvoices(invoices);
-    renderReviews(reviews);
-    renderPatients(patients);
-    renderDoctors(doctors);
+  function badge(cls, text) { return `<span class="badge badge-${esc(cls)}">${esc(text)}</span>`; }
+
+  function renderAppointments() {
+    const el = document.getElementById("appointmentsTable");
+    const list = state.appointments || [];
+    if (!list.length) { el.innerHTML = emptyState("noAppointments"); return; }
+    const locale = LANG_META[currentLang].locale;
+    el.innerHTML = `
+      <table>
+        <thead><tr><th>${esc(t("colPatient"))}</th><th>${esc(t("colDoctor"))}</th><th>${esc(t("colDateTime"))}</th><th>${esc(t("colSource"))}</th><th>${esc(t("colStatus"))}</th></tr></thead>
+        <tbody>
+          ${list.map((a) => `
+            <tr>
+              <td>${esc(a.patientId && a.patientId.name ? a.patientId.name : "-")}</td>
+              <td>${esc(a.doctorId && a.doctorId.name ? a.doctorId.name : "-")}</td>
+              <td>${esc(new Date(a.dateTime).toLocaleString(locale))}</td>
+              <td>${esc(t("src_" + a.source))}</td>
+              <td>${badge(a.status, t("st_" + a.status))}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
   }
 
   // ---------- Patients ----------
   function openPatientForm(patient) {
     document.getElementById("patientForm").style.display = "block";
-    document.getElementById("patientId").value = patient?._id || "";
-    document.getElementById("patientName").value = patient?.name || "";
-    document.getElementById("patientPhone").value = patient?.phone || "";
-    document.getElementById("patientEmail").value = patient?.email || "";
-    document.getElementById("patientNotes").value = patient?.historyNotes || "";
+    document.getElementById("patientId").value = (patient && patient._id) || "";
+    document.getElementById("patientName").value = (patient && patient.name) || "";
+    document.getElementById("patientPhone").value = (patient && patient.phone) || "";
+    document.getElementById("patientEmail").value = (patient && patient.email) || "";
+    document.getElementById("patientNotes").value = (patient && patient.historyNotes) || "";
   }
+  function editPatient(i) { openPatientForm(state.patients[i]); }
 
   async function savePatient() {
     const id = document.getElementById("patientId").value;
@@ -352,32 +533,35 @@
       email: document.getElementById("patientEmail").value,
       historyNotes: document.getElementById("patientNotes").value,
     };
-    await apiFetch(id ? `/api/patients/${id}` : "/api/patients", {
+    const res = await apiFetch(id ? `/api/patients/${encodeURIComponent(id)}` : "/api/patients", {
       method: id ? "PUT" : "POST",
       body: JSON.stringify(body),
     });
+    if (res && res.error) { alert(t("genericError")); return; }
     document.getElementById("patientForm").style.display = "none";
     loadAllData();
   }
 
-  async function deletePatient(id) {
-    await apiFetch(`/api/patients/${id}`, { method: "DELETE" });
+  async function deletePatient(i) {
+    if (!confirm(t("confirmDelete"))) return;
+    await apiFetch(`/api/patients/${encodeURIComponent(state.patients[i]._id)}`, { method: "DELETE" });
     loadAllData();
   }
 
-  function renderPatients(list) {
+  function renderPatients() {
     const el = document.getElementById("patientsTable");
-    if (!list.length) return (el.innerHTML = emptyState("Abhi tak koi patient nahi hai"));
+    const list = state.patients || [];
+    if (!list.length) { el.innerHTML = emptyState("noPatients"); return; }
     el.innerHTML = `
       <table>
-        <thead><tr><th>Naam</th><th>Phone</th><th>Email</th><th>Notes</th><th></th></tr></thead>
+        <thead><tr><th>${esc(t("colName"))}</th><th>${esc(t("colPhone"))}</th><th>${esc(t("colEmail"))}</th><th>${esc(t("colNotes"))}</th><th></th></tr></thead>
         <tbody>
-          ${list.map(p => `
+          ${list.map((p, i) => `
             <tr>
-              <td>${p.name}</td><td>${p.phone || "-"}</td><td>${p.email || "-"}</td><td>${p.historyNotes || "-"}</td>
+              <td>${esc(p.name)}</td><td dir="ltr">${esc(p.phone || "-")}</td><td dir="ltr">${esc(p.email || "-")}</td><td>${esc(p.historyNotes || "-")}</td>
               <td>
-                <a href="#" onclick='openPatientForm(${JSON.stringify(p)}); return false;'>Edit</a> |
-                <a href="#" onclick="deletePatient('${p._id}'); return false;">Delete</a>
+                <a href="#" onclick="editPatient(${i}); return false;">${esc(t("edit"))}</a> |
+                <a href="#" onclick="deletePatient(${i}); return false;">${esc(t("del"))}</a>
               </td>
             </tr>`).join("")}
         </tbody>
@@ -387,11 +571,12 @@
   // ---------- Doctors ----------
   function openDoctorForm(doctor) {
     document.getElementById("doctorForm").style.display = "block";
-    document.getElementById("doctorId").value = doctor?._id || "";
-    document.getElementById("doctorName").value = doctor?.name || "";
-    document.getElementById("doctorSpecialty").value = doctor?.specialty || "";
-    document.getElementById("doctorHours").value = doctor?.workingHours || "";
+    document.getElementById("doctorId").value = (doctor && doctor._id) || "";
+    document.getElementById("doctorName").value = (doctor && doctor.name) || "";
+    document.getElementById("doctorSpecialty").value = (doctor && doctor.specialty) || "";
+    document.getElementById("doctorHours").value = (doctor && doctor.workingHours) || "";
   }
+  function editDoctor(i) { openDoctorForm(state.doctors[i]); }
 
   async function saveDoctor() {
     const id = document.getElementById("doctorId").value;
@@ -400,106 +585,165 @@
       specialty: document.getElementById("doctorSpecialty").value,
       workingHours: document.getElementById("doctorHours").value,
     };
-    await apiFetch(id ? `/api/doctors/${id}` : "/api/doctors", {
+    const res = await apiFetch(id ? `/api/doctors/${encodeURIComponent(id)}` : "/api/doctors", {
       method: id ? "PUT" : "POST",
       body: JSON.stringify(body),
     });
+    if (res && res.error) { alert(t("genericError")); return; }
     document.getElementById("doctorForm").style.display = "none";
     loadAllData();
   }
 
-  async function deleteDoctor(id) {
-    await apiFetch(`/api/doctors/${id}`, { method: "DELETE" });
+  async function deleteDoctor(i) {
+    if (!confirm(t("confirmDelete"))) return;
+    await apiFetch(`/api/doctors/${encodeURIComponent(state.doctors[i]._id)}`, { method: "DELETE" });
     loadAllData();
   }
 
-  async function setDoctorLogin(id) {
-    const email = prompt("Doctor's email:");
+  async function setDoctorLogin(i) {
+    const email = prompt(t("promptDocEmail"));
     if (!email) return;
-    const password = prompt("Set password for doctor:");
+    const password = prompt(t("promptDocPass"));
     if (!password) return;
-    await apiFetch("/api/doctor-auth/set-password", {
+    const res = await apiFetch("/api/doctor-auth/set-password", {
       method: "POST",
-      body: JSON.stringify({ doctorId: id, email, password }),
+      body: JSON.stringify({ doctorId: state.doctors[i]._id, email, password }),
     });
-    alert("Doctor login set sucessfully. Doctor can now login via doctor-portal.html.");
+    alert(res && res.error ? t("genericError") : t("loginSetDone"));
     loadAllData();
   }
 
-  function renderDoctors(list) {
+  function renderDoctors() {
     const el = document.getElementById("doctorsTable");
-    if (!list.length) return (el.innerHTML = emptyState("Abhi tak koi doctor nahi hai"));
+    const list = state.doctors || [];
+    if (!list.length) { el.innerHTML = emptyState("noDoctors"); return; }
     el.innerHTML = `
       <table>
-        <thead><tr><th>Naam</th><th>Specialty</th><th>Working Hours</th><th>Login</th><th></th></tr></thead>
+        <thead><tr><th>${esc(t("colName"))}</th><th>${esc(t("colSpecialty"))}</th><th>${esc(t("colHours"))}</th><th>${esc(t("colLogin"))}</th><th></th></tr></thead>
         <tbody>
-          ${list.map(d => `
+          ${list.map((d, i) => `
             <tr>
-              <td>${d.name}</td><td>${d.specialty || "-"}</td><td>${d.workingHours || "-"}</td>
-              <td>${d.email ? d.email : '<span style="color:var(--muted)">Not set</span>'}</td>
+              <td>${esc(d.name)}</td><td>${esc(d.specialty || "-")}</td><td>${esc(d.workingHours || "-")}</td>
+              <td dir="ltr">${d.email ? esc(d.email) : `<span style="color:var(--muted)">${esc(t("notSet"))}</span>`}</td>
               <td>
-                <a href="#" onclick='openDoctorForm(${JSON.stringify(d)}); return false;'>Edit</a> |
-                <a href="#" onclick="deleteDoctor('${d._id}'); return false;">Delete</a> |
-                <a href="#" onclick="setDoctorLogin('${d._id}'); return false;">Set Login</a>
+                <a href="#" onclick="editDoctor(${i}); return false;">${esc(t("edit"))}</a> |
+                <a href="#" onclick="deleteDoctor(${i}); return false;">${esc(t("del"))}</a> |
+                <a href="#" onclick="setDoctorLogin(${i}); return false;">${esc(t("setLogin"))}</a>
               </td>
             </tr>`).join("")}
         </tbody>
       </table>`;
   }
 
-  function renderAppointments(list) {
-    const el = document.getElementById("appointmentsTable");
-    if (!list.length) return (el.innerHTML = emptyState("Abhi tak koi appointment nahi hai"));
-    el.innerHTML = `
-      <table>
-        <thead><tr><th>Patient</th><th>Doctor</th><th>Date/Time</th><th>Source</th><th>Status</th></tr></thead>
-        <tbody>
-          ${list.map(a => `
-            <tr>
-              <td>${a.patientId?.name || "-"}</td>
-              <td>${a.doctorId?.name || "-"}</td>
-              <td>${new Date(a.dateTime).toLocaleString()}</td>
-              <td>${a.source}</td>
-              <td><span class="badge badge-${a.status}">${a.status}</span></td>
-            </tr>`).join("")}
-        </tbody>
-      </table>`;
-  }
-
-  function renderInvoices(list) {
+  // ---------- Invoices / Reviews ----------
+  function renderInvoices() {
     const el = document.getElementById("invoicesTable");
-    if (!list.length) return (el.innerHTML = emptyState("No invoices generated yet"));
+    const list = state.invoices || [];
+    if (!list.length) { el.innerHTML = emptyState("noInvoices"); return; }
     el.innerHTML = `
       <table>
-        <thead><tr><th>Patient</th><th>Amount</th><th>Status</th><th>PDF</th></tr></thead>
+        <thead><tr><th>${esc(t("colPatient"))}</th><th>${esc(t("colAmount"))}</th><th>${esc(t("colStatus"))}</th><th>${esc(t("colPdf"))}</th></tr></thead>
         <tbody>
-          ${list.map(i => `
+          ${list.map((i) => `
             <tr>
-              <td>${i.appointmentId?.patientId?.name || "-"}</td>
-              <td>PKR ${i.amount}</td>
-              <td><span class="badge badge-${i.status}">${i.status}</span></td>
-              <td><a href="${API_BASE}${i.pdfUrl}" target="_blank">View</a></td>
+              <td>${esc(i.appointmentId && i.appointmentId.patientId && i.appointmentId.patientId.name ? i.appointmentId.patientId.name : "-")}</td>
+              <td>PKR ${esc(i.amount)}</td>
+              <td>${badge(i.status, t("inv_" + i.status))}</td>
+              <td>${i.pdfUrl ? `<a href="${esc(API_BASE + i.pdfUrl)}" target="_blank" rel="noopener">${esc(t("viewPdf"))}</a>` : "-"}</td>
             </tr>`).join("")}
         </tbody>
       </table>`;
   }
 
-  function renderReviews(list) {
+  function renderReviews() {
     const el = document.getElementById("reviewsTable");
-    if (!list.length) return (el.innerHTML = emptyState("No reviews recieved yet"));
+    const list = state.reviews || [];
+    if (!list.length) { el.innerHTML = emptyState("noReviews"); return; }
     el.innerHTML = `
       <table>
-        <thead><tr><th>Patient</th><th>Rating</th><th>Comment</th></tr></thead>
+        <thead><tr><th>${esc(t("colPatient"))}</th><th>${esc(t("colRating"))}</th><th>${esc(t("colComment"))}</th></tr></thead>
         <tbody>
-          ${list.map(r => `
+          ${list.map((r) => {
+            const n = Math.max(0, Math.min(5, Number(r.rating) || 0));
+            return `
             <tr>
-              <td>${r.patientId?.name || "-"}</td>
-              <td>${"★".repeat(r.rating || 0)}${"☆".repeat(5 - (r.rating || 0))}</td>
-              <td>${r.comment || "-"}</td>
-            </tr>`).join("")}
+              <td>${esc(r.patientId && r.patientId.name ? r.patientId.name : "-")}</td>
+              <td dir="ltr">${"★".repeat(n)}${"☆".repeat(5 - n)}</td>
+              <td>${esc(r.comment || "-")}</td>
+            </tr>`;
+          }).join("")}
         </tbody>
       </table>`;
   }
+
+  // ---------- Payment Settings ----------
+  async function loadPaymentStatus() {
+    try {
+      const status = await apiFetch("/api/clinic-payment-setup/status");
+      state.pay = status && !status.error ? status : null;
+    } catch (err) {
+      console.error("Payment status load error:", err);
+    }
+    renderPaymentStatus();
+  }
+
+  function renderPaymentStatus() {
+    const s = state.pay;
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    if (!s) {
+      ["stripeStatus", "jazzcashStatus", "easypaisaStatus"].forEach((id) => set(id, t("stLoading")));
+      return;
+    }
+    set("stripeStatus", s.stripeOnboardingComplete ? t("stConnected") : s.stripeConnected ? t("stIncomplete") : t("stNot"));
+    set("jazzcashStatus", s.jazzcashConnected ? t("stConnected") : t("stNot"));
+    set("easypaisaStatus", s.easypaisaConnected ? t("stConnected") : t("stNot"));
+  }
+
+  async function connectStripe() {
+    const res = await apiFetch("/api/clinic-payment-setup/stripe/connect", { method: "POST" });
+    if (res.onboardingUrl) window.open(res.onboardingUrl, "_blank");
+    else alert(t("genericError"));
+  }
+
+  async function saveJazzcash() {
+    const res = await apiFetch("/api/clinic-payment-setup/jazzcash", {
+      method: "POST",
+      body: JSON.stringify({
+        merchantId: document.getElementById("jazzcashMerchantId").value,
+        password: document.getElementById("jazzcashPassword").value,
+        integritySalt: document.getElementById("jazzcashSalt").value,
+      }),
+    });
+    alert(res && res.error ? t("genericError") : t("jazzSaved"));
+    loadPaymentStatus();
+  }
+
+  async function saveEasypaisa() {
+    const res = await apiFetch("/api/clinic-payment-setup/easypaisa", {
+      method: "POST",
+      body: JSON.stringify({
+        storeId: document.getElementById("easypaisaStoreId").value,
+        hashKey: document.getElementById("easypaisaHashKey").value,
+      }),
+    });
+    alert(res && res.error ? t("genericError") : t("easySaved"));
+    loadPaymentStatus();
+  }
+
+  // ---------- Clinic language (website + AI + phone calls ki default zaban) ----------
+  async function saveClinicLang() {
+    const language = document.getElementById("clinicLangSelect").value;
+    const res = await apiFetch("/api/clinic-settings/language", {
+      method: "PUT",
+      body: JSON.stringify({ language }),
+    });
+    alert(res && res.error ? t("genericError") : t("langSaved"));
+  }
+
+  // ---- Start ----
+  const savedLang = safeGet(LANG_KEY);
+  if (savedLang && T[savedLang]) { currentLang = savedLang; userPickedLang = true; }
+  applyLanguage();
 </script>
 
 </body>

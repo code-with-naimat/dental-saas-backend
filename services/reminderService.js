@@ -3,6 +3,7 @@ const twilio = require("twilio");
 const Clinic = require("../models/master/Clinic");
 const { getTenantConnection } = require("../config/tenantDb");
 const getTenantModels = require("../models/tenant/getTenantModels");
+const { getText, formatWhen } = require("./messages");
 
 const twilioClient =
   process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
@@ -19,12 +20,12 @@ const mailTransporter = nodemailer.createTransport({
 });
 
 async function sendSms(to, body) {
-  if (!twilioClient) return console.warn("[Reminder] Twilio is not configured, skippong SMS ");
+  if (!twilioClient) return console.warn("[Reminder] Twilio is not configured, skipping SMS");
   await twilioClient.messages.create({ to, from: process.env.TWILIO_PHONE_NUMBER, body });
 }
 
 async function sendWhatsapp(to, body) {
-  if (!twilioClient) return console.warn("[Reminder] Twilio is not configured, skipping WhatsApp ");
+  if (!twilioClient) return console.warn("[Reminder] Twilio is not configured, skipping WhatsApp");
   await twilioClient.messages.create({
     to: `whatsapp:${to}`,
     from: `whatsapp:${process.env.TWILIO_PHONE_NUMBER}`,
@@ -33,7 +34,7 @@ async function sendWhatsapp(to, body) {
 }
 
 async function sendEmail(to, subject, body) {
-  if (!process.env.EMAIL_USER) return console.warn("[Reminder] Email is not configured, skipping email ");
+  if (!process.env.EMAIL_USER) return console.warn("[Reminder] Email is not configured, skipping");
   await mailTransporter.sendMail({ from: process.env.EMAIL_USER, to, subject, text: body });
 }
 
@@ -61,7 +62,7 @@ async function processRemindersForClinic(clinic) {
     if (alreadySent) continue;
 
     const patient = appointment.patientId;
-    const message = `Reminder: Your appointment at ${clinic.name} is scheduled for ${appointment.dateTime.toLocaleString()}.`;
+    const message = getText(clinic.language).reminder(clinic.name, formatWhen(appointment.dateTime, clinic.language));
 
     try {
       if (patient.phone) {
@@ -69,7 +70,7 @@ async function processRemindersForClinic(clinic) {
         await sendWhatsapp(patient.phone, message);
       }
       if (patient.email) {
-        await sendEmail(patient.email, "Appointment Reminder", message);
+        await sendEmail(patient.email, getText(clinic.language).reminderSubject, message);
       }
 
       await Reminder.create({
@@ -79,7 +80,7 @@ async function processRemindersForClinic(clinic) {
         status: "sent",
       });
     } catch (err) {
-      console.error(`[Reminder] Error while sending (${clinic.name}):`, err.message);
+      console.error(`[Reminder] Failed to send (${clinic.name}):`, err.message);
       await Reminder.create({
         appointmentId: appointment._id,
         type: "sms",

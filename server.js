@@ -19,7 +19,7 @@ const doctorAuthRoutes = require("./routes/doctorAuth");
 const doctorPortalRoutes = require("./routes/doctorPortal");
 const stripeService = require("./services/stripeService");
 const startReminderScheduler = require("./services/reminderScheduler");
-
+const clinicSettingsRoutes = require("./routes/clinicSettings");
 const app = express();
 
 app.use(cors());
@@ -74,6 +74,7 @@ app.use("/api/doctors", doctorRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/doctor-auth", doctorAuthRoutes);
 app.use("/api/doctor-portal", doctorPortalRoutes);
+app.use("/api/clinic-settings", clinicSettingsRoutes);
 
 startReminderScheduler();
 

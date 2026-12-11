@@ -15,11 +15,12 @@ const getTenantModels = require("../models/tenant/getTenantModels");
  */
 async function resolveTenant(req, res, next) {
   try {
+    // Clinic identify karne ke 3 tareeqe: header, ?clinic= query (Twilio webhooks ke liye), ya hostname subdomain
     const subdomain =
-      req.headers["x-clinic-id"] || req.hostname.split(".")[0];
+      req.headers["x-clinic-id"] || req.query.clinic || req.hostname.split(".")[0];
 
     if (!subdomain) {
-      return res.status(400).json({ error: "Clinic could not be identified (subdomain/header missing)" });
+      return res.status(400).json({ error: "Could not identify the clinic (subdomain/header missing)" });
     }
 
     const clinic = await Clinic.findOne({ subdomain });
@@ -43,7 +44,7 @@ async function resolveTenant(req, res, next) {
     next();
   } catch (err) {
     console.error("[resolveTenant] Error:", err.message);
-    res.status(500).json({ error: "An error occurred while resolving tenant" });
+    res.status(500).json({ error: "Error while resolving the clinic" });
   }
 }
 
