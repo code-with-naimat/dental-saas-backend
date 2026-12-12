@@ -1,68 +1,73 @@
-const { v4: uuidv4 } = require("uuid");
-const bcrypt = require("bcryptjs");
+const nodemailer = require("nodemailer");
+const twilio = require("twilio");
 const Clinic = require("../models/master/Clinic");
-const Admin = require("../models/master/Admin");
-const Subscription = require("../models/master/Subscription");
 const { getTenantConnection } = require("../config/tenantDb");
 const getTenantModels = require("../models/tenant/getTenantModels");
+const { getText } = require("./messages");
+
+const twilioClient =
+  process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
+    ? twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
+    : null;
+
+const mailTransporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT || 587,
+  auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+});
 
 /**
- * Naya clinic sign up karta hai:
- * 1. Master DB mein Clinic + Admin + Subscription record banata hai
- * 2. Clinic ki apni tenant DB connect/create karta hai (models compile karke)
- *    Mongo khud DB tab tak physically nahi banata jab tak pehla document insert na ho —
- *    isliye hum ek "seed" doctor entry bhi bana dete hain taake DB turant exist kare.
- *
- * @param {Object} data - { clinicName, subdomain, ownerEmail, ownerPassword, planType, price }
+ * Ek clinic ke "completed" appointments check karta hai jinke liye
+ * abhi tak review request nahi bheji gayi, aur unhe link bhejta hai.
  */
-async function provisionClinic(data) {
-  const { clinicName, subdomain, ownerEmail, ownerPassword, planType = "basic", price, language = "en" } = data;
+async function processReviewRequestsForClinic(clinic) {
+  const connection = getTenantConnection(clinic.clinicId);
+  const { Appointment, Review } = getTenantModels(connection);
 
-  const existing = await Clinic.findOne({ subdomain });
-  if (existing) {
-    throw new Error("This subdomain is already taken");
+  const completed = await Appointment.find({ status: "completed" }).populate("patientId");
+
+  for (const appointment of completed) {
+    const existing = await Review.findOne({ appointmentId: appointment._id });
+    if (existing) continue; // pehle se review record (request bheji ja chuki) hai
+
+    const patient = appointment.patientId;
+    const reviewLink = `https://${clinic.subdomain}.yourapp.com/review?appointmentId=${appointment._id}`;
+    const message = getText(clinic.language).review(clinic.name, reviewLink);
+
+    try {
+      if (patient.phone && twilioClient) {
+        await twilioClient.messages.create({
+          to: patient.phone,
+          from: process.env.TWILIO_PHONE_NUMBER,
+          body: message,
+        });
+      }
+      if (patient.email && process.env.EMAIL_USER) {
+        await mailTransporter.sendMail({
+          from: process.env.EMAIL_USER,
+          to: patient.email,
+          subject: getText(clinic.language).reviewSubject,
+          text: message,
+        });
+      }
+
+      // Placeholder review record bana dete hain "request sent" track karne ke liye
+      await Review.create({
+        patientId: patient._id,
+        appointmentId: appointment._id,
+        linkSentAt: new Date(),
+      });
+    } catch (err) {
+      console.error(`[ReviewRequest] Error (${clinic.name}):`, err.message);
+    }
   }
-
-  const clinicId = uuidv4().split("-")[0]; // short unique id, DB naam ke liye
-
-  // 1. Clinic record (master DB)
-  const clinic = await Clinic.create({
-    clinicId,
-    name: clinicName,
-    subdomain,
-    ownerEmail,
-    language: ["en", "ur", "roman", "ar"].includes(language) ? language : "en",
-    status: "trial",
-  });
-
-  // 2. Admin record (master DB)
-  const passwordHash = await bcrypt.hash(ownerPassword, 10);
-  const admin = await Admin.create({
-    clinicId,
-    name: clinicName + " Owner",
-    email: ownerEmail,
-    passwordHash,
-    role: "clinic_admin",
-  });
-
-  // 3. Subscription record (master DB)
-  const subscription = await Subscription.create({
-    clinicId,
-    planType,
-    price,
-    status: "trialing",
-  });
-
-  // 4. Tenant DB ko "create" karna (seed doctor daal kar taake DB actually ban jaye)
-  const connection = getTenantConnection(clinicId);
-  const { Doctor } = getTenantModels(connection);
-  await Doctor.create({
-    name: "Dr. " + clinicName,
-    specialty: "General Dentistry",
-    workingHours: "Mon-Sat 10am-6pm",
-  });
-
-  return { clinic, admin, subscription };
 }
 
-module.exports = provisionClinic;
+async function processAllReviewRequests() {
+  const clinics = await Clinic.find({ status: { $in: ["active", "trial"] } });
+  for (const clinic of clinics) {
+    await processReviewRequestsForClinic(clinic);
+  }
+}
+
+module.exports = { processAllReviewRequests };
